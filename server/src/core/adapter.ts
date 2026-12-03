@@ -46,6 +46,8 @@ export interface Adapter {
   id: string;
   /** poll period; streams use it as the staleness yardstick */
   intervalMs: number;
+  /** Change when the geographic extent or persisted output schema changes. */
+  stateVersion?: string;
   /** env vars without which the adapter stays dormant */
   requires?: string[];
   optional?: string[];

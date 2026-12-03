@@ -1,14 +1,12 @@
 # Montréal vivant
 
-Explorez en 3D le centre-ville de Montréal autour de la Place Ville Marie, du square Dorchester et de la gare Centrale. Sélectionnez une station BIXI pour connaître les disponibilités, ou un permis municipal pour consulter son emplacement et sa période autorisée.
+Une carte 3D de l’agglomération de Montréal, de Sainte-Anne-de-Bellevue à Pointe-aux-Trembles. Choisissez un des **19 arrondissements ou 15 villes liées**, activez une couche et cliquez sur un élément pour consulter sa fiche.
 
-Le [catalogue de 57 sources publiques](DATA_SOURCES.md) indique les couches affichées, les ressources à intégrer, les conditions d’accès et les vérifications réalisées.
+![Carte interactive de l’agglomération avec les stations BIXI regroupées](docs/media/montreal.png)
 
-![Vue du secteur de la Place Ville Marie avec stations BIXI et permis de travaux](docs/media/ville-marie.png)
+## Lancer la carte
 
-## Lancer la maquette
-
-Avec Node.js 22.12 ou plus récent et npm, depuis un terminal PowerShell, macOS ou Linux :
+Avec Node.js 22.12 ou plus récent, exécutez les commandes suivantes.
 
 ```sh
 git clone https://github.com/marcgauthier0/living-montreal.git
@@ -18,28 +16,27 @@ npm run build
 npm start
 ```
 
-Ouvrez [la maquette locale](http://localhost:8787). La géométrie est livrée avec le dépôt. Au premier démarrage, le serveur interroge BIXI et la Ville. Dans le navigateur, glissez pour tourner, faites un clic droit et glissez pour déplacer la vue, ou utilisez la molette pour zoomer. Les repères sont aussi accessibles dans la liste.
+Ouvrez [Montréal vivant](http://localhost:8787). Le fond, les bâtiments et les couches d’archives sont livrés dans le dépôt. Les observations récentes nécessitent une connexion aux fournisseurs. Sur téléphone, le bouton **Couches** ouvre le panneau.
 
-## Données affichées
+## Explorer les données
 
-| Couche | Ce que vous voyez |
+| Sur la carte | Ce que représente la couche |
 |---|---|
-| Bâtiments, rues et parcs | Extrait OpenStreetMap d’environ 1 km² dans Ville-Marie. Un bâtiment peut comprendre plusieurs volumes. Les hauteurs manquantes sont estimées à partir des étages ou fixées à 10 m. Le terrain est plat. |
-| Météo régionale | Température observée par ECCC pour Montréal. Survolez-la pour consulter la station, les conditions et l’heure de mesure. |
-| BIXI Montréal | Stations installées, vélos disponibles, bornes libres et heure du dernier relevé. Le serveur lit le flux chaque minute. |
-| Permis de travaux | Emplacement, statut et période autorisée du permis. Les travaux peuvent suivre un horaire plus restreint à l’intérieur de cette période. |
-| Autobus STM | Positions GPS et heure du relevé avec une clé développeur. Seuls les véhicules récemment signalés dans le secteur figurent sur la carte. |
+| Bâtiments et rues | Les 904 tuiles OpenStreetMap couvrent l’agglomération. Les bâtiments apparaissent au zoom de quartier. Le bouton **Centre-ville en 3D** incline la carte autour de la Place Ville Marie. |
+| Géométrie municipale | 237 810 empreintes de toits du relevé 2016 et 48 057 tronçons de la géobase. Pour Ville-Marie, Outremont et Côte-des-Neiges–Notre-Dame-de-Grâce, 29 390 volumes simplifiés reprennent les hauteurs des 42 tuiles CityGML de 2020. |
+| Mobilité | BIXI indique les vélos et les bornes disponibles. Les permis municipaux indiquent la période autorisée. Les chantiers du Québec et les conditions hivernales se chargent sur demande. Les autobus STM nécessitent une clé serveur. |
+| Environnement | Température et station ECCC, radar des précipitations, mesures de qualité de l’air, niveau du fleuve à la Jetée nº 1, hydrométrie et séismes récents. Un flux peut renvoyer zéro observation locale. |
+| Archives et inventaires | Les pistes cyclables, les comptages, les temps de parcours, les arbres, la canopée, les parcs, l’art public et les installations sont consultables par emplacement. Les appels 311 et les interventions historiques sont regroupés par maille. |
 
-Pour activer la STM, copiez `.env.example` vers `.env`, renseignez `STM_API_KEY` puis redémarrez le serveur. La clé reste côté serveur. [Accès développeurs STM](https://donnees.artm.quebec/catalogue/dataset/stm-bus-temps-reel-gtfs-realtime)
+Les compteurs du panneau indiquent les éléments disponibles dans chaque couche. Pour repérer un bâtiment, rapprochez-vous avec la molette ou le bouton **+**. Sur ordinateur, glissez pour déplacer la carte et utilisez le clic droit en glissant pour l’incliner. Cliquez sur un groupe de stations pour le déplier.
+
+Le [catalogue des 58 sources](DATA_SOURCES.md) donne les liens officiels, les licences, les dates de vérification et la couverture propre à chaque jeu. Les flux à accès limité disposent d’une fiche dans le panneau.
 
 ## Développement
 
-- `npm run dev` lance le serveur et la vue avec rechargement automatique sur [localhost:5173](http://localhost:5173).
-- `npm test` exécute les tests. `npm run build` vérifie les types et compile la vue.
-- `npm run probe -- bixi` interroge un fournisseur et imprime des exemples. Remplacez `bixi` par `travaux` ou `stm` selon le flux.
-- `npm run registry` régénère le [catalogue des données](DATA_SOURCES.md) depuis le [registre montréalais](registry/montreal.json).
-- Avec Python 3, `python tools/bake/montreal.py` renouvelle l’extrait OSM. Un fichier local `.osm` peut aussi être fourni en argument.
+- `npm run dev` lance la vue sur [localhost:5173](http://localhost:5173) et son serveur de données sur le port 8787.
+- `npm test` vérifie notamment les limites administratives, les tuiles de bâtiments et le décodage des autobus. `npm run build` vérifie les types puis compile la carte.
+- Pour activer la STM, copiez `.env.example` vers `.env`, renseignez `STM_API_KEY` et redémarrez le serveur. [Accès développeurs STM](https://donnees.artm.quebec/catalogue/dataset/stm-bus-temps-reel-gtfs-realtime)
+- `npm run registry` régénère le catalogue. La reconstruction des archives géographiques est décrite dans [l’architecture](ARCHITECTURE.md).
 
-Le serveur, le stockage SQLite, le décodeur GTFS-RT et le flux d’événements proviennent du projet [Living Boston](https://github.com/RealMithrandir/living-boston). Le pilote utilise Three.js dans le navigateur. Les tuiles municipales détaillées, Unreal Engine et les études de circulation font partie des [prochaines étapes](ROADMAP.md).
-
-[Architecture](ARCHITECTURE.md) · [Déploiement](docs/DEPLOY.md) · [Attribution des données](DATA_LICENSES.md) · [Licence du code](LICENSE)
+Ce projet est un fork de [Living Boston](https://github.com/RealMithrandir/living-boston). [Déploiement](docs/DEPLOY.md) · [Attribution des données](DATA_LICENSES.md) · [Licence du code](LICENSE)

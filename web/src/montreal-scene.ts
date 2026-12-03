@@ -1,135 +1,121 @@
-import * as T from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { toX, toZ } from '../../shared/geo.ts';
-import { BOUNDS, type Entity } from '../../shared/model.ts';
+import { Map as CityMap, NavigationControl, ScaleControl, setWorkerUrl, Popup } from 'maplibre-gl';
+import type { FilterSpecification, LayerSpecification, MapGeoJSONFeature, GeoJSONSource, RasterTileSource, StyleSpecification } from 'maplibre-gl';
+import type {Feature,FeatureCollection} from 'geojson';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { BOUNDS } from '../../shared/model.ts';
 
-type Point = [number, number];
-type Building = { points: Point[]; height: number; base: number; name: string; estimated: boolean };
-type City = { buildings: Building[]; streets: { points: Point[]; kind: string }[]; parks: Point[][] };
-function outline(points: Point[]) {
-  return new T.Shape(points.map(([lon, lat]) => new T.Vector2(toX(lon), -toZ(lat))));
+setWorkerUrl(workerUrl);
+export type Entry = {id:string;minzoom:number;maxzoom:number;count:number;geometry:string;retrieved:string};
+const area:[number,number,number,number]=[BOUNDS.west,BOUNDS.south,BOUNDS.east,BOUNDS.north];
+const font=['Noto Sans Regular'];
+const base='osm';
+const palette={water:'#a9cfdf',land:'#f1eee6',wood:'#b7cdb0',park:'#c6d9bc',road:'#fffdf8',ink:'#415657'};
+const vector=(key:string,minzoom:number,maxzoom:number)=>({
+  type:'vector' as const, tiles:[location.origin+'/atlas/'+key+'/{z}/{x}/{y}.pbf'],minzoom,maxzoom,bounds:area
+});
+function basemap(): StyleSpecification {
+  const layers:LayerSpecification[]=[
+    {id:'paper',type:'background',paint:{'background-color':palette.land}},
+    {id:'forest',source:base,'source-layer':'landcover',type:'fill',filter:['in','class','wood','grass'],paint:{'fill-color':palette.wood,'fill-opacity':.65}},
+    {id:'greens',source:base,'source-layer':'park',type:'fill',paint:{'fill-color':palette.park}},
+    {id:'institution',source:base,'source-layer':'landuse',type:'fill',filter:['in','class','school','hospital','university','industrial'],paint:{'fill-color':'#dfdcd4','fill-opacity':.6}},
+    {id:'water',source:base,'source-layer':'water',type:'fill',paint:{'fill-color':palette.water}},
+    {id:'waterways',source:base,'source-layer':'waterway',type:'line',paint:{'line-color':palette.water,'line-width':1.7}},
+    {id:'roads',source:base,'source-layer':'transportation',type:'line',filter:['!in','class','rail','ferry','transit','aerialway'],paint:{'line-color':palette.road,'line-width':['interpolate',['linear'],['zoom'],8,.25,13,1.5,16,7]}},
+    {id:'arteries',source:base,'source-layer':'transportation',type:'line',filter:['in','class','motorway','trunk','primary'],paint:{'line-color':'#d8b882','line-width':['interpolate',['linear'],['zoom'],8,.75,13,2.4,16,8]}},
+    {id:'rail',source:base,'source-layer':'transportation',type:'line',filter:['==','class','rail'],paint:{'line-color':'#84908d','line-dasharray':[2,2],'line-width':1}},
+    {id:'toits-osm',source:base,'source-layer':'building',type:'fill-extrusion',minzoom:13,
+      paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],8],0,'#d9d1bf',50,'#c4c6bf',150,'#99aeb0'],
+      'fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.97}},
+    {id:'rues-label',source:base,'source-layer':'transportation_name',type:'symbol',minzoom:13,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:fr'],['get','name']],'text-font':font,'text-size':11,'text-max-angle':32},paint:{'text-color':'#59615c','text-halo-color':'#fffdf8','text-halo-width':1.5}},
+    {id:'lieux',source:base,'source-layer':'place',type:'symbol',layout:{'text-field':['coalesce',['get','name:fr'],['get','name']],'text-font':font,'text-size':['interpolate',['linear'],['zoom'],8,11,13,16],'symbol-sort-key':['coalesce',['get','rank'],12]},paint:{'text-color':palette.ink,'text-halo-color':'#f7f6f0','text-halo-width':1.8}},
+  ];
+  return {version:8,glyphs:location.origin+'/glyphs/{fontstack}/{range}.pbf',sources:{osm:{...vector(base,7,14),attribution:'<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},layers};
 }
-
 export class MontrealScene {
-  private world = new T.Scene();
-  private camera = new T.PerspectiveCamera(38, 1, 1, 7000);
-  private renderer = new T.WebGLRenderer({ antialias: true });
-  private controls: OrbitControls;
-  private markers = new Map<string, T.Mesh>();
-  private pin = new T.SphereGeometry(6.5, 14, 10);
-  private markerMaterials = {
-    bus: new T.MeshBasicMaterial({ color: 0x007da6, depthTest: false }),
-    works: new T.MeshBasicMaterial({ color: 0x7550ac, depthTest: false }),
-    bike: new T.MeshBasicMaterial({ color: 0xac432b, depthTest: false }),
-  };
-  private frame = 0;
-  private draw = () => {
-    if (!this.frame) this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      this.renderer.render(this.world, this.camera);
-    });
-  };
-  constructor(host: HTMLElement, pick: (id: string) => void) {
-    this.world.background = new T.Color(0xe3ebe8);
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    const canvas = this.renderer.domElement;
-    host.append(canvas);
-    this.controls = new OrbitControls(this.camera, canvas);
-    this.controls.minDistance = 90;
-    this.controls.maxDistance = 2500;
-    this.controls.maxPolarAngle = Math.PI * 0.465;
-    this.controls.addEventListener('change', this.draw);
-    this.home();
-    this.world.add(new T.HemisphereLight(0xffffff, 0xa1afa7, 2.1));
-    const sun = new T.DirectionalLight(0xfff3d6, 2.4);
-    sun.position.set(-450, 750, 250);
-    this.world.add(sun);
-    const slab = new T.Mesh(new T.BoxGeometry(toX(BOUNDS.east) - toX(BOUNDS.west), 8, toZ(BOUNDS.south) - toZ(BOUNDS.north)),
-      new T.MeshLambertMaterial({ color: 0xa6b6a9 }));
-    slab.position.y = -4;
-    this.world.add(slab);
-    new ResizeObserver(() => {
-      this.renderer.setSize(host.clientWidth, host.clientHeight, false);
-      this.camera.aspect = host.clientWidth / Math.max(1, host.clientHeight);
-      this.camera.updateProjectionMatrix();
-      this.draw();
-    }).observe(host);
-    let startX = 0, startY = 0;
-    canvas.addEventListener('pointerdown', e => { startX = e.clientX; startY = e.clientY; });
-    canvas.addEventListener('pointerup', e => {
-      if (e.button || Math.hypot(e.clientX - startX, e.clientY - startY) > 5) return;
-      const box = canvas.getBoundingClientRect();
-      const ray = new T.Raycaster();
-      ray.setFromCamera(new T.Vector2(2 * (e.clientX - box.left) / box.width - 1, 1 - 2 * (e.clientY - box.top) / box.height), this.camera);
-      const hit = ray.intersectObjects([...this.markers.values()])[0];
-      if (hit) pick(hit.object.name);
+  map: CityMap;
+  ready:Promise<void>;
+  private drawn=new Set<string>(['toits-osm']);
+  private popup?:Popup;
+  constructor(host:HTMLElement, private selected:(f:MapGeoJSONFeature)=>void){
+    this.map=new CityMap({container:host,style:basemap(),bounds:area,fitBoundsOptions:{padding:25},
+      maxBounds:[[-74.22,45.23],[-73.22,45.87]],maxZoom:19,minZoom:7,attributionControl:{compact:true},maxPitch:70});
+    this.ready=new Promise(resolve=>this.map.once('load',()=>resolve()));
+    this.map.addControl(new NavigationControl({visualizePitch:true}),'top-right');
+    this.map.addControl(new ScaleControl({unit:'metric'}),'bottom-left');
+    this.map.on('click',e=>{
+      const available=[...this.drawn].filter(id=>this.map.getLayer(id));
+      const hits=this.map.queryRenderedFeatures(e.point,{layers:available});
+      const f=hits.find(item=>item.source!=='territoire')??hits[0];
+      if(f){
+        const source=this.map.getSource(f.source);
+        if(f.properties.cluster && source?.type==='geojson'){
+          (source as GeoJSONSource).getClusterExpansionZoom(f.properties.cluster_id).then(zoom=>this.map.easeTo({center:e.lngLat,zoom}));return;
+        }
+        selected(f);
+        this.popup?.remove();
+        const title=document.createElement('strong');
+        title.textContent=String(f.properties.name||(f.source==='osm'?'Bâtiment OpenStreetMap':'Élément cartographique'));
+        this.popup=new Popup({closeButton:false,maxWidth:'280px'}).setLngLat(e.lngLat).setDOMContent(title).addTo(this.map);
+      }
     });
   }
-  home() {
-    this.controls.target.set(0, 22, 0);
-    this.camera.position.set(720, 740, 880);
-    this.controls.update();
-  }
-  zoom(factor: number) {
-    const offset = this.camera.position.clone().sub(this.controls.target);
-    offset.setLength(T.MathUtils.clamp(offset.length() * factor, this.controls.minDistance, this.controls.maxDistance));
-    this.camera.position.copy(this.controls.target).add(offset);
-    this.controls.update();
-  }
-  private batch(parts: T.BufferGeometry[], color: number) {
-    if (!parts.length) return;
-    const geometry = mergeGeometries(parts);
-    parts.forEach(p => p.dispose());
-    this.world.add(new T.Mesh(geometry, new T.MeshLambertMaterial({ color })));
-  }
-  async load() {
-    const response = await fetch('/ville-marie.json');
-    if (!response.ok) throw Error('Géométrie indisponible');
-    const city: City = await response.json();
-    const low: T.BufferGeometry[] = [], high: T.BufferGeometry[] = [];
-    for (const b of city.buildings) {
-      const g = new T.ExtrudeGeometry(outline(b.points), { depth: b.height - b.base, bevelEnabled: false });
-      g.rotateX(-Math.PI / 2).translate(0, b.base, 0);
-      (b.height >= 50 ? high : low).push(g);
+  home(){this.map.fitBounds(area,{padding:25,pitch:0,bearing:0,duration:450});}
+  district(bounds:[number,number,number,number]){this.map.fitBounds(bounds,{padding:35,pitch:32,bearing:-15,duration:650});}
+  zoomDetail(lon:number,lat:number){this.map.easeTo({center:[lon,lat],zoom:16,pitch:55,bearing:-25,duration:650});}
+  tilt(){this.map.easeTo({pitch:this.map.getPitch()>10?0:53,duration:450});}
+  private geometry(id:string,source:string,kind:string,color:string,vectorLayer=false){
+    const common=vectorLayer?{source,'source-layer':'data'}:{source};
+    let layer:LayerSpecification;
+    if(kind==='Polygon' && id==='lod2'){
+      layer={...common,id,type:'fill-extrusion',paint:{'fill-extrusion-color':'#a7b8b3','fill-extrusion-height':['get','height'],'fill-extrusion-opacity':.98}};
+    } else if(id==='territoire'){
+      layer={...common,id,type:'fill',paint:{'fill-color':'#4c8b78','fill-opacity':.11,'fill-outline-color':'#286148'}};
+    } else if(kind==='Polygon'){
+      layer={...common,id,type:'fill',paint:{'fill-color':color,'fill-opacity':.35,'fill-outline-color':color}};
+    } else if(kind==='LineString'){
+      layer={...common,id,type:'line',paint:{'line-color':color,'line-width':['interpolate',['linear'],['zoom'],9,1.4,16,4.5],'line-opacity':.83}};
+    } else{
+      layer={...common,id,type:'circle',paint:{'circle-color':color,'circle-radius':['interpolate',['linear'],['zoom'],9,['case',['has','point_count'],10,3],15,['case',['has','point_count'],12,6]],'circle-stroke-width':1,'circle-stroke-color':'#ffffff','circle-opacity':.94}};
     }
-    this.batch(low, 0xc2b8a4);
-    this.batch(high, 0x92a9aa);
-    this.batch(city.parks.map(p => new T.ShapeGeometry(outline(p)).rotateX(-Math.PI / 2).translate(0, 0.15, 0)), 0x63926e);
-    const roads: number[] = [];
-    for (const street of city.streets) {
-      const half = ['primary','secondary','tertiary'].includes(street.kind) ? 5 : ['footway','cycleway'].includes(street.kind) ? 1.1 : 3;
-      for (let i = 1; i < street.points.length; i++) {
-        const [a,b] = street.points.slice(i-1, i+1);
-        const x = toX(a[0]), z = toZ(a[1]), u = toX(b[0]), v = toZ(b[1]);
-        const length = Math.hypot(u-x, v-z);
-        if (!length) continue;
-        const nx = (v-z)*half/length, nz = (x-u)*half/length;
-        roads.push(x+nx,0.25,z+nz, u+nx,0.25,v+nz, x-nx,0.25,z-nz, u+nx,0.25,v+nz, u-nx,0.25,v-nz, x-nx,0.25,z-nz);
-      }
-    }
-    const surface = new T.BufferGeometry();
-    surface.setAttribute('position', new T.Float32BufferAttribute(roads, 3));
-    this.world.add(new T.Mesh(surface, new T.MeshBasicMaterial({ color: 0xe0dacc, side: T.DoubleSide })));
-    this.draw();
-    return city.buildings.length;
+    this.map.addLayer(layer,id==='territoire'?'roads':'rues-label');
+    this.drawn.add(id);
   }
-  show(entities: Entity[]) {
-    const keep = new Set(entities.map(e => e.id));
-    for (const [id, marker] of this.markers) {
-      if (!keep.has(id)) { this.world.remove(marker); this.markers.delete(id); }
+  tiles(key:string,entry:Entry,color:string){
+    if(this.map.getSource(key))return;
+    this.map.addSource(key,vector(key,entry.minzoom,entry.maxzoom));
+    this.geometry(key,key,entry.geometry,color,true);
+  }
+  geo(id:string,data:FeatureCollection,color:string,cluster=false){
+    const src=this.map.getSource(id) as GeoJSONSource|undefined;
+    if(src){src.setData(data);return;}
+    this.map.addSource(id,{type:'geojson',data,cluster,clusterRadius:38,clusterMaxZoom:13});
+    if(cluster){
+      this.geometry(id,id,'Point',color);
+      this.map.addLayer({id:id+'-clusters',type:'symbol',source:id,filter:['has','point_count'],
+        layout:{'text-field':['get','point_count_abbreviated'],'text-font':font,'text-size':10,'text-allow-overlap':true},
+        paint:{'text-color':'#fff'}},'rues-label');
+      return;
     }
-    for (const e of entities) {
-      let pin = this.markers.get(e.id);
-      if (!pin) {
-        pin = new T.Mesh(this.pin, this.markerMaterials[e.kind === 'bus' ? 'bus' : e.source === 'travaux' ? 'works' : 'bike']);
-        pin.name = e.id;
-        pin.renderOrder = 10;
-        this.world.add(pin);
-        this.markers.set(e.id, pin);
-      }
-      pin.position.set(toX(e.lon), 9, toZ(e.lat));
+    // Feeds can report points, lines or polygons on different days.
+    for(const kind of ['Polygon','LineString','Point']){
+      const lid=id+'-'+kind;
+      this.geometry(lid,id,kind,color);
+      this.map.setFilter(lid,['==',['geometry-type'],kind] as FilterSpecification);
     }
-    this.draw();
+  }
+  radar(){
+    const url='https://geo.weather.gc.ca/geomet?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=RADAR_1KM_RRAI&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=TRUE&_='+Math.floor(Date.now()/360000);
+    const source=this.map.getSource('radar') as RasterTileSource|undefined;
+    if(source){source.setTiles([url]);return;}
+    this.map.addSource('radar',{type:'raster',tiles:[url],tileSize:256,bounds:area,attribution:'Radar · ECCC'});
+    this.map.addLayer({id:'radar',type:'raster',source:'radar',paint:{'raster-opacity':.65}},'rues-label');
+  }
+  visible(key:string,on:boolean){
+    for(const id of [key,...['Polygon','LineString','Point','clusters'].map(k=>key+'-'+k)]){
+      if(this.map.getLayer(id))this.map.setLayoutProperty(id,'visibility',on?'visible':'none');
+    }
   }
 }
+export const collection=(features:Feature[]):FeatureCollection=>({type:'FeatureCollection',features});

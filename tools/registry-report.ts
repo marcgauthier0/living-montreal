@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadRegistry, ROOT } from '../server/src/core/load.ts';
 
-const labels = { baked: 'Incluse dans la maquette', integrated: 'Intégrée', 'needs-key': 'Clé requise',
+const labels = { baked: 'Incluse dans la maquette', integrated: 'Intégrée', 'on-demand':'Couche sur demande', 'needs-key': 'Clé requise',
   planned: 'À intégrer', unavailable: 'Service indisponible', restricted: 'Réutilisation à confirmer', rejected: 'Écartée', verified: 'Mesure vérifiée' };
 const records = loadRegistry();
 const lines = ['# Données publiques pour Montréal', '',

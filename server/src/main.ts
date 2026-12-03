@@ -15,6 +15,9 @@ import { loadAdapters, loadRegistry, ROOT } from './core/load.ts';
 import { Runner } from './core/runtime.ts';
 import { Store } from './core/store.ts';
 import { userAgent } from './core/http.ts';
+import { atlas, serveTile } from './core/atlas.ts';
+import { mapFeed } from './core/map-feeds.ts';
+import { mapFeedIds } from '../../shared/map-feeds.ts';
 
 
 loadEnv(); installLog(); startWatchdog();
@@ -62,7 +65,7 @@ setInterval(() => { const ok = runners.filter((r) => r.health.state === 'ok').le
 
 // ---------------------------------------------------------------- http
 const MIME: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.pbf': 'application/x-protobuf', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.bin': 'application/octet-stream', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
 };
 function send(req: IncomingMessage, res: ServerResponse, body: unknown, status = 200, cache = 'no-store') {
@@ -75,7 +78,7 @@ const DIST = join(ROOT, 'dist');
 const stats = new Map<string, Stats | null>(); const brs = new Map<string, Buffer>(); const tiles = new BodyCache(+(process.env.TILE_CACHE_MB ?? 96) * 1e6);
 const stat = (p: string) => { let x = stats.get(p); if (x === undefined) { try { x = statSync(p); if (!x.isFile()) x = null; } catch { x = null; } if (stats.size > 20000) stats.clear(); stats.set(p, x); } return x; };
 const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'permissions-policy': 'camera=(), microphone=(), geolocation=()', 'x-frame-options': 'SAMEORIGIN' };
-const CSP = "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
+const CSP = "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://geo.weather.gc.ca; media-src 'self'; font-src 'self' data:; connect-src 'self' https://geo.weather.gc.ca https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
 /** Absolute URLs for link previews need the public address. */
 const PUBLIC_URL = (process.env.PUBLIC_URL ?? '').replace(/\/+$/, '');
 let indexHtml: Buffer | null = null;
@@ -120,6 +123,15 @@ async function api(req: IncomingMessage, res: ServerResponse, u: URL) {
   const q = u.searchParams;
   const key = clientKey(req, TRUST), P = u.pathname, cls = P === '/api/stream' ? 'stream' : P.startsWith('/api/history/') || P === '/api/snapshot' ? 'history' : P === '/api/img' ? 'lookup' : 'api';
   if (P !== '/api/health' && !allow(key, cls)) return tooMany(res);
+  if (P === '/api/atlas') return send(req,res,atlas,200,'public, max-age=3600');
+  if (P.startsWith('/api/layers/')) {
+    const id=mapFeedIds.find(s=>P==='/api/layers/'+s);
+    if(!id)return send(req,res,{error:'Couche inconnue'},404);
+    try {
+      const result=await cached('layer:'+id,300000,async()=>({ ...await mapFeed(id,registry), fetchedAt:Date.now() }));
+      return send(req,res,result,200,'public, max-age=60');
+    } catch { return send(req,res,{error:'Le fournisseur est indisponible.'},502); }
+  }
   switch (u.pathname) {
     case '/api/stream': if (streams.open(req, res, key) === 'full') tooMany(res, 30); return;
     case '/api/snapshot': { const raw = streams.snapshot().raw; return body(res, await cachedBody('snap', 2000, () => gz(raw, { level: 4 })), 'no-store'); }
@@ -189,7 +201,13 @@ const server = createServer({ keepAliveTimeout: 65000, headersTimeout: 15000, re
   tally.req++; let u: URL; try { u = new URL(req.url ?? '/', 'http://x'); } catch { res.writeHead(400).end(); return; }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
   const fail = (e: unknown) => { if (e instanceof Busy) return res.headersSent ? void res.destroy() : tooMany(res, 5); tally.err++; console.error(u.pathname, e); if (!res.headersSent) send(req, res, { error: 'internal' }, 500); else res.destroy(); };
-  if (u.pathname.startsWith('/api/')) api(req, res, u).catch(fail); else try { file(req, res, u); } catch (e) { fail(e); }
+  if (u.pathname.startsWith('/api/')) api(req, res, u).catch(fail);
+  else try {
+    if (u.pathname.startsWith('/atlas/')) {
+      if (!allow(clientKey(req,TRUST),'tiles')) return tooMany(res);
+      serveTile(u.pathname,res);
+    } else file(req,res,u);
+  } catch (e) { fail(e); }
 });
 server.maxConnections = +(process.env.MAX_CONNECTIONS ?? 2000); server.on('clientError', (_e, sock) => { if (sock.writable) sock.end('HTTP/1.1 400 Bad Request\r\nconnection: close\r\n\r\n'); });
 // own the port before polling: a second copy must never query every source twice

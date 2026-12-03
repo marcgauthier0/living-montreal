@@ -10,3 +10,4 @@
 web/public
 **/*.log
 **/.DS_Store
+!atlas

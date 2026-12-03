@@ -4,10 +4,10 @@ interface Report {
   timestamp: { fr: string };
   temperature?: { value: { fr: number } };
   condition?: { fr: string };
-  station?: { value: { fr: string } };
+  station?: { value: { fr: string }; lat?:{en:string}; lon?:{en:string} };
 }
 export default defineAdapter({
-  id: 'meteo', intervalMs: 600_000,
+  id: 'meteo', intervalMs: 600_000, stateVersion: 'station-coordinates',
   async poll(ctx) {
     const page = await ctx.json<{ properties: { currentConditions: Report } }>(
       'https://api.weather.gc.ca/collections/citypageweather-realtime/items/qc-147?f=json');
@@ -15,6 +15,11 @@ export default defineAdapter({
     const temp = report.temperature?.value.fr;
     const t = Date.parse(report.timestamp.fr);
     if (!Number.isFinite(t) || !Number.isFinite(temp)) throw Error('Observation météo incomplète');
-    ctx.env('meteo', { temp, condition: report.condition?.fr, station: report.station?.value.fr }, t, 'observed');
+    const signed = (v?:string) => {
+      if (!v || !/^\d+(\.\d+)?[NSEW]$/.test(v)) return undefined;
+      return Number.parseFloat(v) * (/[SW]$/.test(v) ? -1 : 1);
+    };
+    ctx.env('meteo', { temp, condition: report.condition?.fr, station: report.station?.value.fr,
+      lat:signed(report.station?.lat?.en),lon:signed(report.station?.lon?.en) }, t, 'observed');
   },
 });

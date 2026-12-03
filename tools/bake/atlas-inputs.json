@@ -1,0 +1,139 @@
+{
+  "territoires": [
+    "territoire",
+    "NOM",
+    "TYPE"
+  ],
+  "batiment-2d": [
+    "empreintes"
+  ],
+  "geobase": [
+    "rues",
+    "ODONYME|NOM_VOIE",
+    "ARR_GCH|ARR_DRT"
+  ],
+  "feux-tous": [
+    "feux",
+    "RUE_1",
+    "RUE_2|ARRONDISSEMENT"
+  ],
+  "pistes-cyclables": [
+    "pistes",
+    "TYPE_VOIE_DESC|NOM_ARR_VILLE_DESC",
+    "AVANCEMENT_DESC|LONGUEUR"
+  ],
+  "reseau-express-velo": [
+    "rev",
+    "PROJET_NOM|REV_AXES",
+    "LONGUEUR"
+  ],
+  "bornes-recharge-publiques": [
+    "recharge",
+    "NOM_BORNE_RECHARGE",
+    "ADRESSE"
+  ],
+  "stationnements-deneigement": [
+    "stationnements",
+    "EMPLACEMENT",
+    "NBR_PLA"
+  ],
+  "grands-parcs-parcs-d-arrondissements-et-espaces-publics": [
+    "parcs",
+    "Nom|NOM|nom_parc|Nom_parc",
+    "Typologie|TYPE"
+  ],
+  "installations-recreatives-sportives-et-culturelles": [
+    "sports",
+    "NOM",
+    "NOM_PARC"
+  ],
+  "lieux-culturels": [
+    "culture",
+    "Nom du lieu culturel municipal",
+    "Arrondissement"
+  ],
+  "art-public-information-sur-les-oeuvres-de-la-collection-municipale": [
+    "oeuvres",
+    "Titre",
+    "SousCategorieObjet"
+  ],
+  "programmation-culturelle-vas": [
+    "ete2020",
+    "ARTISTE/ORGANISME",
+    "POSITION_SEQ"
+  ],
+  "segments-routiers-de-collecte-des-temps-de-parcours": [
+    "segments",
+    "LinkName",
+    "LinkID"
+  ],
+  "temps-de-parcours-sur-des-segments-routiers-historique": [
+    "trajets2019"
+  ],
+  "rsma-qualite-de-l-eau-en-rive-qualo": [
+    "qualo",
+    "nom",
+    "plan_eau"
+  ],
+  "rsqa-liste-des-stations": [
+    "rsqa",
+    "nom",
+    "statut"
+  ],
+  "arbres": [
+    "arbres"
+  ],
+  "permis-et-autorisations-de-tournage": [
+    "tournages"
+  ],
+  "interventions-service-securite-incendie-montreal": [
+    "sim"
+  ],
+  "requete-311": [
+    "appels311"
+  ],
+  "permis-construction": [
+    "permis"
+  ],
+  "cyclistes": [
+    "compteurs"
+  ],
+  "comptages": [
+    "comptages"
+  ],
+  "previsions-hydrologiques": [
+    "previsions-eau",
+    "SITE_PREVISION",
+    "TYPE"
+  ],
+  "stations-hydrometriques": [
+    "stations-eau"
+  ],
+  "lidar-aerien-2015": [
+    "lidar"
+  ],
+  "camera-de-circulation": [
+    "cameras",
+    "DescriptionLocalisationFr",
+    "NumeroRoute"
+  ],
+  "debit-de-circulation": [
+    "debits",
+    "des_debut_sous_route|des_fin_sous_route",
+    "annee_en_cours"
+  ],
+  "station-meteoroutiere": [
+    "gel",
+    "nom_station|nom",
+    "type"
+  ],
+  "canopee": [
+    "canopee"
+  ],
+  "base-de-donnees-des-zones-inondables": [
+    "inondations"
+  ],
+  "modele-numerique-de-surface-mns": [
+    "surface"
+  ]
+}

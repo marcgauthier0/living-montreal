@@ -1,6 +1,7 @@
 import { defineAdapter } from '../../core/adapter.ts';
 import { vehiclePositions } from '../transit/_gtfs.ts';
-import { inBounds, type Entity } from '../../../../shared/model.ts';
+import { inMontreal } from '../../../../shared/territory.ts';
+import type { Entity } from '../../../../shared/model.ts';
 
 export default defineAdapter({
   id: 'stm', intervalMs: 30_000, requires: ['STM_API_KEY'],
@@ -12,7 +13,7 @@ export default defineAdapter({
     const buses: Entity[] = [];
     for (const v of feed.vehicles) {
       const t = v.t ?? feed.t;
-      if (!v.id || !t || t + 180_000 <= Date.now() || !inBounds(v.lat, v.lon)) continue;
+      if (!v.id || !t || t + 180_000 <= Date.now() || !inMontreal(v.lat, v.lon)) continue;
       buses.push({
         id: 'stm:' + v.id, kind: 'bus', source: 'stm', label: 'Bus ' + (v.route ?? v.label ?? v.id),
         lat: v.lat, lon: v.lon, heading: v.bearing, speed: v.speed, basis: 'observed',

@@ -1,20 +1,18 @@
 <!doctype html>
-<html lang="fr-CA">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#e6edee"><title>Montréal vivant · Ville-Marie en 3D</title></head>
+<html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183e38"><title>Montréal vivant · Atlas 3D</title></head>
 <body>
-<header><div class="brand"><i aria-hidden="true"></i> Montréal vivant</div><span class="location">Québec, Canada</span><span id="weather" title="Observation régionale ECCC"></span><time id="clock"></time></header>
-<main id="map" aria-label="Maquette interactive de Ville-Marie">
-<div id="canvas"></div>
-<aside><p class="kicker">Montréal / Centre-ville</p><h1>Ville-Marie</h1>
-<p id="geometry" role="status">Chargement de la maquette…</p>
-<h2>Mobilité</h2>
-<label><input type="checkbox" id="bixi" checked><span class="dot bike"></span>Stations BIXI <small id="bixi-state">Connexion…</small></label>
-<label><input type="checkbox" id="stm" checked><span class="dot bus"></span>Autobus STM <small id="stm-state">Connexion…</small></label>
-<label><input type="checkbox" id="travaux" checked><span class="dot works"></span>Permis de travaux <small id="travaux-state">Connexion…</small></label>
-<select id="entities" aria-label="Choisir une station ou un autobus"><option value="">Choisir sur la carte</option></select>
-<div id="detail" aria-live="polite"></div></aside>
-<nav aria-label="Caméra"><button id="zoom-in" aria-label="Rapprocher">+</button><button id="zoom-out" aria-label="Éloigner">−</button><button id="home" aria-label="Recentrer sur Ville-Marie">⌂</button></nav>
-</main>
-<footer><span>Glisser pour tourner · Clic droit pour déplacer</span><span>Géométrie © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Mobilité <a href="https://bixi.com/fr/donnees-ouvertes">BIXI</a> / <a href="https://www.donneesquebec.ca/recherche/dataset/vmtl-info-travaux">Ville de Montréal</a> / <a href="https://www.stm.info/a-propos/documents-donnees/donnees-ouvertes">STM</a></span></footer>
+<header><div class="brand"><i aria-hidden="true"></i> Montréal vivant</div><span class="location">Atlas de l’agglomération</span><span id="weather" title="Observation régionale ECCC"></span><time id="clock"></time></header>
+<main><aside id="sidebar"><div class="aside-top"><div><p class="kicker">Atlas 3D</p><h1>Montréal</h1></div><button id="panel-toggle" aria-expanded="true" aria-controls="panel-content">Couches</button></div>
+<div id="panel-content"><label class="field">Territoire<select id="district"><option value="">Toute l’agglomération</option></select></label>
+<div class="views"><button id="downtown">Centre-ville en 3D</button><button id="tilt">Vue inclinée</button></div>
+<h2>Couches de données</h2><input id="filter" type="search" aria-label="Filtrer les sources" placeholder="Rechercher une source…">
+<div id="layers" aria-label="Couches de la carte"></div>
+<details id="entity-search"><summary>Trouver une station, un permis ou un bus</summary><input id="find-entity" type="search" aria-label="Nom, adresse ou identifiant" placeholder="Nom, adresse ou identifiant…"><div id="matches"></div></details>
+<details id="reference"><summary>Autres sources du catalogue</summary><div id="links"></div></details>
+</div></aside>
+<section id="map" aria-label="Carte interactive de l’agglomération de Montréal"><div id="canvas"></div>
+<button id="home" aria-label="Recentrer toute l’agglomération" title="Vue d’ensemble">⌂</button>
+<div id="message" role="status">Chargement de l’agglomération…</div>
+<article id="detail" hidden><button id="close" aria-label="Fermer la fiche">×</button><div id="selection" aria-live="polite"></div></article></section>
+</main><footer><span>Glisser pour explorer · Clic droit pour incliner</span><a href="https://github.com/marcgauthier0/living-montreal/blob/main/DATA_SOURCES.md">Sources et attributions</a></footer>
 <script type="module" src="/src/montreal.ts"></script></body></html>

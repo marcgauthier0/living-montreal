@@ -1,5 +1,6 @@
 import { defineAdapter } from '../../core/adapter.ts';
-import { inBounds, type Entity } from '../../../../shared/model.ts';
+import { inMontreal } from '../../../../shared/territory.ts';
+import type { Entity } from '../../../../shared/model.ts';
 
 const base = 'https://gbfs.velobixi.com/gbfs/2-2/fr/';
 type Station = { station_id: string; name: string; lon: number; lat: number };
@@ -14,7 +15,7 @@ export default defineAdapter({
   async poll(ctx) {
     if (Date.now() >= refreshAt) {
       const info = await ctx.json<Feed<Station>>(base + 'station_information.json');
-      locations = info.data.stations.filter(s => inBounds(s.lat, s.lon));
+      locations = info.data.stations.filter(s => inMontreal(s.lat, s.lon));
       refreshAt = Date.now() + 3_600_000;
     }
     const feed = await ctx.json<Feed<Status>>(base + 'station_status.json');

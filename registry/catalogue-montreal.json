@@ -9,13 +9,13 @@
     "dataType": "GeoJSON · Feux de circulation",
     "class": "static",
     "limitations": "Localiser les feux. Les cycles et les phases restent à obtenir.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "2 357 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -32,13 +32,13 @@
     "dataType": "GeoJSON · Réseau cyclable",
     "class": "static",
     "limitations": "Tracer les pistes par type d’infrastructure et saison.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "9 485 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -55,13 +55,13 @@
     "dataType": "GeoJSON · Réseau express vélo (REV)",
     "class": "static",
     "limitations": "Tracer les axes du REV selon leur statut.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "87 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -78,13 +78,13 @@
     "dataType": "CSV · Segments de temps de parcours au format CSV",
     "class": "static",
     "limitations": "Associer les observations Bluetooth aux segments instrumentés.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "330 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -100,14 +100,14 @@
     "endpoint": "https://depot.ville.montreal.qc.ca/temps_parcours/trips2019.csv",
     "dataType": "CSV · Temps de parcours 2019",
     "class": "historical",
-    "limitations": "Comparer les temps de parcours mesurés sur ces segments entre 2016 et 2019.",
-    "status": "planned",
+    "limitations": "Temps moyen en secondes et nombre de passages par liaison instrumentée pour 2019.",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "226 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -124,13 +124,13 @@
     "dataType": "CSV · Cyclistes CSV",
     "class": "historical",
     "limitations": "Comparer les profils horaires de fréquentation entre compteurs vélo.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "52 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -147,13 +147,13 @@
     "dataType": "GeoJSON · Bornes de recharge publiques",
     "class": "static",
     "limitations": "Placer les bornes. La disponibilité instantanée dépend d’une autre source.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "2 494 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -193,13 +193,13 @@
     "dataType": "GeoJSON · Stationnements (déneigement) - Saison 2025-2026",
     "class": "static",
     "limitations": "Repérer les stationnements utilisables pendant une opération. Vérifier la saison couverte.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "125 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -216,13 +216,13 @@
     "dataType": "CSV · IQA détaillé par station en temps réel (Quotidien)",
     "class": "near-real-time",
     "limitations": "Colorer les stations d’après l’indice avec l’heure du dernier relevé.",
-    "status": "planned",
+    "status": "on-demand",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "Lecture du flux et géométrie locale vérifiées."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -239,13 +239,13 @@
     "dataType": "CSV · RSQA - liste des stations",
     "class": "static",
     "limitations": "Associer les mesures RSQA aux stations et à leurs secteurs.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "31 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -262,13 +262,13 @@
     "dataType": "GeoJSON · Qualité de l’eau en rive (historique depuis 2012)",
     "class": "historical",
     "limitations": "Afficher les prélèvements de qualité de l’eau par site et par date.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "107 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -285,13 +285,13 @@
     "dataType": "CSV · Inventaire arbres publics - Fichier consolidé (Arrondissements dans le système corporatif seulement)",
     "class": "static",
     "limitations": "Placer les arbres publics inventoriés. La couverture varie par arrondissement.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "338 039 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -307,14 +307,14 @@
     "endpoint": "https://donnees.montreal.ca/dataset/36f48854-474b-43d2-a16d-a433da8a1447/resource/77e44cc1-56b1-4e83-871d-e3990565563f/download/canopee-2019.zip",
     "dataType": "GeoJSON · Canopée 2019",
     "class": "static",
-    "limitations": "Superposer la couverture arborée en précisant le millésime.",
-    "status": "planned",
+    "limitations": "Polygones du couvert arboré 2019, simplifiés.",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "514 124 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -331,13 +331,13 @@
     "dataType": "JSON · Grands parcs, parcs d'arrondissements et espaces publics - format GeoJSON",
     "class": "static",
     "limitations": "Tracer les limites des parcs et espaces publics.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "2 245 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -377,13 +377,13 @@
     "dataType": "CSV · Lieux culturels municipaux",
     "class": "static",
     "limitations": "Localiser les bibliothèques, musées et maisons de la culture.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "100 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -400,13 +400,13 @@
     "dataType": "GeoJSON · Programmation culturelle estivale 2020",
     "class": "historical",
     "limitations": "Reconstituer la programmation estivale 2020.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "174 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -423,13 +423,13 @@
     "dataType": "JSON · Inventaire oeuvres d'art public",
     "class": "static",
     "limitations": "Localiser les œuvres et renvoyer vers la fiche municipale.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "299 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -445,14 +445,14 @@
     "endpoint": "https://donnees.montreal.ca/dataset/5866f832-676d-4b07-be6a-e99c21eb17e4/resource/2cfa0e06-9be4-49a6-b7f1-ee9f2363a872/download/requetes311.csv",
     "dataType": "CSV · Requêtes 3-1-1 (2022 à ce jour)",
     "class": "historical",
-    "limitations": "Agréger les demandes 311 par secteur, sujet et période.",
-    "status": "planned",
+    "limitations": "Cumul du fichier de requêtes par maille de 0,01 degré.",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "614 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -468,14 +468,14 @@
     "endpoint": "https://donnees.montreal.ca/dataset/d90eaf1b-2de8-43f0-923a-27a620ecdf41/resource/311f92e1-224f-43e5-83d3-f578ba23d104/download/permis-construction.geojson",
     "dataType": "GeoJSON · Permis de construction, transformation et démolition",
     "class": "historical",
-    "limitations": "Cartographier et dater les permis délivrés.",
-    "status": "planned",
+    "limitations": "Cumul du fichier des permis par maille de 0,01 degré.",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "536 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -491,14 +491,14 @@
     "endpoint": "https://donnees.montreal.ca/dataset/2fc8a2b9-1556-410e-a118-c46e97e9f19e/resource/c42ff083-3002-4abe-aee3-951d17586dac/download/interventions-sim.json",
     "dataType": "GeoJSON · Interventions du SIM - courant (2 dernières années)",
     "class": "historical",
-    "limitations": "Comparer les interventions passées par quartier et période.",
-    "status": "planned",
+    "limitations": "Cumul du fichier des interventions par maille de 0,01 degré.",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "643 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -515,13 +515,13 @@
     "dataType": "GeoJSON · Avis et alertes",
     "class": "near-real-time",
     "limitations": "Afficher les avis selon leur date, leur territoire et leur expiration.",
-    "status": "planned",
+    "status": "on-demand",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "Lecture du flux et géométrie locale vérifiées."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -538,13 +538,13 @@
     "dataType": "CSV · Index des tuiles LiDAR",
     "class": "static",
     "limitations": "Repérer les tuiles du nuage de points du relevé 2015.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "684 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -560,14 +560,14 @@
     "endpoint": "https://donnees.montreal.ca/fr/dataset/853eef5e-239a-447f-9352-2c8655cb7de1/resource/a3201b80-8d38-447e-b5ad-af50e0cfbd0e/download/mnsterrainbatiment_2015_1m_ahuntsic-cartierville.zip",
     "dataType": "GeoTIFF · MNS - Arrondissement Ahuntsic-Cartierville",
     "class": "static",
-    "limitations": "Extraire la surface des tuiles correspondant au secteur voulu.",
-    "status": "planned",
+    "limitations": "Moyennes par cellule de la tuile 2015 d’Ahuntsic-Cartierville.",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "4 320 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -584,13 +584,13 @@
     "dataType": "SHP · Bâtiments 2D 2016 - Tous les arrondissements",
     "class": "static",
     "limitations": "Compléter les empreintes en tenant compte du millésime.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "237 810 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -607,13 +607,13 @@
     "dataType": "GeoJSON · Géobase",
     "class": "static",
     "limitations": "Relier les jeux municipaux aux tronçons et aux intersections.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "48 057 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -630,13 +630,13 @@
     "dataType": "JSON · Installations récréatives, sportives et culturelles",
     "class": "static",
     "limitations": "Localiser les installations de sport et de loisirs.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "3 476 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -652,14 +652,14 @@
     "endpoint": "https://donnees.montreal.ca/dataset/b823cadc-0402-4392-a0f4-9128f8f7f58b/resource/17f6fced-0ea3-412e-a56a-3ade72e2fee7/download/permis_cinema.csv",
     "dataType": "CSV · Permis d'occupation du domaine public pour les tournages 2026",
     "class": "scheduled",
-    "limitations": "Indiquer les lieux et périodes de tournage autorisés.",
-    "status": "planned",
+    "limitations": "Nombre de permis du fichier 2026 par arrondissement.",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "CC BY 4.0",
     "coverage": "Selon le jeu municipal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "17 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -676,13 +676,13 @@
     "dataType": "GeoJSON · Caméra de circulation",
     "class": "static",
     "limitations": "Positionner les caméras provinciales et vérifier les droits sur les images.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "Attribution (CC-BY 4.0)",
     "coverage": "Québec, extraire la région de Montréal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "186 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -699,13 +699,13 @@
     "dataType": "GeoJSON · Condition routière hivernale  - en continu",
     "class": "near-real-time",
     "limitations": "Représenter les conditions hivernales sur les routes gérées par Québec.",
-    "status": "planned",
+    "status": "on-demand",
     "auth": "Catalogue public",
     "license": "Attribution (CC-BY 4.0)",
     "coverage": "Québec, extraire la région de Montréal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "Lecture du flux et géométrie locale vérifiées."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -722,13 +722,13 @@
     "dataType": "GeoJSON · Travaux routiers",
     "class": "scheduled",
     "limitations": "Afficher les travaux provinciaux et leurs périodes.",
-    "status": "planned",
+    "status": "on-demand",
     "auth": "Catalogue public",
     "license": "Attribution (CC-BY 4.0)",
     "coverage": "Québec, extraire la région de Montréal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "Lecture du flux et géométrie locale vérifiées."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -745,13 +745,13 @@
     "dataType": "GeoJSON · Débit de circulation",
     "class": "historical",
     "limitations": "Comparer les débits agrégés par millésime sur les tronçons instrumentés.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "Attribution (CC-BY 4.0)",
     "coverage": "Québec, extraire la région de Montréal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "1 322 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -768,13 +768,13 @@
     "dataType": "GeoJSON · Station météoroutière",
     "class": "historical",
     "limitations": "Étudier le gel et le dégel de la chaussée aux stations instrumentées.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "Attribution (CC-BY 4.0)",
     "coverage": "Québec, extraire la région de Montréal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "2 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -791,13 +791,13 @@
     "dataType": "CSV · Description et localisation des stations hydrométriques",
     "class": "static",
     "limitations": "Repérer les stations avant de demander leurs séries de mesures.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "Attribution (CC-BY 4.0)",
     "coverage": "Québec, extraire la région de Montréal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "19 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -813,14 +813,14 @@
     "endpoint": "https://www.donneesquebec.ca/recherche/dataset/39d94a43-4b6c-4423-930b-4bfdfd1e6b63/resource/b1b43490-d179-42fb-bfe2-c59523b4c783/download/sites_prevision_public.geojson",
     "dataType": "GeoJSON · sites_prevision",
     "class": "scheduled",
-    "limitations": "Choisir les sites couverts par les prévisions et vérifier les horizons.",
-    "status": "planned",
+    "limitations": "Emplacements des sites de prévision.",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "Attribution (CC-BY 4.0)",
     "coverage": "Québec, extraire la région de Montréal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "3 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -837,13 +837,13 @@
     "dataType": "FGDB · Base de données des zones inondables",
     "class": "static",
     "limitations": "Superposer les zones inondables cartographiées en précisant le millésime.",
-    "status": "planned",
+    "status": "baked",
     "auth": "Catalogue public",
     "license": "Attribution (CC-BY 4.0)",
     "coverage": "Québec, extraire la région de Montréal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Fiche CKAN vérifiée. Test HEAD de la ressource : 200."
+      "result": "221 éléments cartographiques dans les tuiles locales."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -883,13 +883,13 @@
     "dataType": "GeoJSON",
     "class": "near-real-time",
     "limitations": "Comparer les vents et températures selon les stations.",
-    "status": "planned",
+    "status": "on-demand",
     "auth": "API publique",
     "license": "Licence ECCC des services de données",
     "coverage": "Grand Montréal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Une observation renvoyée dans l’emprise régionale."
+      "result": "Lecture du flux et géométrie locale vérifiées."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -906,13 +906,13 @@
     "dataType": "GeoJSON",
     "class": "near-real-time",
     "limitations": "Choisir le paramètre et la station disponibles pour le bassin.",
-    "status": "planned",
+    "status": "on-demand",
     "auth": "API publique",
     "license": "Licence ECCC des services de données",
     "coverage": "Grand Montréal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Une observation renvoyée dans l’emprise régionale."
+      "result": "Lecture du flux et géométrie locale vérifiées."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -928,14 +928,14 @@
     "endpoint": "https://api.weather.gc.ca/collections/aqhi-observations-realtime/items?bbox=-74,45.3,-73.3,45.8&limit=1&f=json",
     "dataType": "GeoJSON",
     "class": "near-real-time",
-    "limitations": "Vérifier la couverture avant de proposer une couche locale.",
-    "status": "planned",
+    "limitations": "Le Québec ne publie pas d’observation fédérale de cote air santé. À Montréal, consulter la couche des mesures du RSQA.",
+    "status": "on-demand",
     "auth": "API publique",
     "license": "Licence ECCC des services de données",
     "coverage": "Grand Montréal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Aucune observation retournée dans la requête régionale."
+      "result": "Réponse valide sans élément local lors de la vérification."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -951,14 +951,14 @@
     "endpoint": "https://api.weather.gc.ca/collections/aqhi-forecasts-realtime/items?bbox=-74,45.3,-73.3,45.8&limit=1&f=json",
     "dataType": "GeoJSON",
     "class": "scheduled",
-    "limitations": "Présenter la période de validité de chaque prévision.",
-    "status": "planned",
+    "limitations": "Première prévision des prochaines 24 heures par station, selon la disponibilité régionale.",
+    "status": "on-demand",
     "auth": "API publique",
     "license": "Licence ECCC des services de données",
     "coverage": "Grand Montréal",
     "tested": {
       "at": "2026-12-03",
-      "result": "Une prévision renvoyée dans l’emprise régionale."
+      "result": "Réponse valide sans élément local lors de la vérification."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -974,14 +974,14 @@
     "endpoint": "https://geo.weather.gc.ca/geomet?service=WMS&request=GetCapabilities",
     "dataType": "WMS",
     "class": "near-real-time",
-    "limitations": "Animer les précipitations par intervalle de six minutes.",
-    "status": "planned",
+    "limitations": "Image radar de précipitations GeoMet au moment de la consultation. Rafraîchissement toutes les six minutes.",
+    "status": "on-demand",
     "auth": "Documentation publique",
     "license": "Licence ECCC des services de données",
     "coverage": "Montréal ou contexte régional",
     "tested": {
       "at": "2026-12-03",
-      "result": "Documentation officielle consultée."
+      "result": "Image PNG de 256 × 256 reçue du service WMS."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -990,21 +990,21 @@
   },
   {
     "id": "alertes-cap",
-    "name": "Alertes météo CAP",
+    "name": "Avertissements météo régionaux",
     "provider": "Environnement et Changement climatique Canada",
     "category": "Météo et climat",
-    "docs": "https://eccc-msc.github.io/open-data/msc-data/alerts/readme_alerts-datamart_en/",
-    "endpoint": null,
-    "dataType": "CAP XML",
+    "docs": "https://api.weather.gc.ca/collections/citypageweather-realtime?f=html",
+    "endpoint": "https://api.weather.gc.ca/collections/citypageweather-realtime/items/qc-147?f=json",
+    "dataType": "Bulletin régional JSON",
     "class": "near-real-time",
-    "limitations": "Associer les avis officiels à leur zone et conserver leur message et leur durée.",
-    "status": "planned",
+    "limitations": "Avertissements du bulletin régional ECCC. Le repère représente la région de prévision.",
+    "status": "on-demand",
     "auth": "Documentation publique",
     "license": "Licence ECCC des services de données",
     "coverage": "Montréal ou contexte régional",
     "tested": {
       "at": "2026-12-03",
-      "result": "Documentation officielle consultée."
+      "result": "Réponse valide sans élément local lors de la vérification."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -1021,13 +1021,13 @@
     "dataType": "REST JSON",
     "class": "near-real-time",
     "limitations": "Afficher le niveau mesuré par rapport au zéro des cartes, avec l’heure et le statut de révision.",
-    "status": "verified",
+    "status": "on-demand",
     "auth": "API publique",
     "license": "Réutilisation à confirmer",
     "coverage": "Montréal ou contexte régional",
     "tested": {
       "at": "2026-12-03",
-      "result": "Station 15520 identifiée et mesure wlo lue à 08:00 UTC."
+      "result": "Lecture du flux et géométrie locale vérifiées."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",
@@ -1132,17 +1132,17 @@
     "provider": "Ressources naturelles Canada",
     "category": "Air et environnement",
     "docs": "https://www.earthquakescanada.nrcan.gc.ca/index-en.php",
-    "endpoint": null,
+    "endpoint": "https://www.seismescanada.rncan.gc.ca/cache/earthquakes/canada-fr.atom",
     "dataType": "Carte et catalogue",
     "class": "near-real-time",
-    "limitations": "Filtrer les événements de l’est du Canada par distance à Montréal.",
-    "status": "planned",
+    "limitations": "Épicentres dans l’emprise montréalaise sur les 30 derniers jours.",
+    "status": "on-demand",
     "auth": "Documentation publique",
     "license": "Réutilisation à confirmer",
     "coverage": "Montréal ou contexte régional",
     "tested": {
       "at": "2026-12-03",
-      "result": "Documentation officielle consultée."
+      "result": "Flux Atom officiel lu, avec géolocalisation GeoRSS."
     },
     "pricing": "Voir les conditions du fournisseur",
     "rateLimit": "À vérifier auprès du fournisseur",

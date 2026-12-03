@@ -1,0 +1,274 @@
+{
+  "territoire": {
+    "id": "territoires",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 34,
+    "geometry": "Polygon",
+    "retrieved": "2026-12-03"
+  },
+  "empreintes": {
+    "id": "batiment-2d",
+    "minzoom": 12,
+    "maxzoom": 14,
+    "count": 237810,
+    "geometry": "Polygon",
+    "retrieved": "2026-12-03"
+  },
+  "rues": {
+    "id": "geobase",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 48057,
+    "geometry": "LineString",
+    "retrieved": "2026-12-03"
+  },
+  "feux": {
+    "id": "feux-tous",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 2357,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "pistes": {
+    "id": "pistes-cyclables",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 9485,
+    "geometry": "LineString",
+    "retrieved": "2026-12-03"
+  },
+  "rev": {
+    "id": "reseau-express-velo",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 87,
+    "geometry": "LineString",
+    "retrieved": "2026-12-03"
+  },
+  "recharge": {
+    "id": "bornes-recharge-publiques",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 2494,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "stationnements": {
+    "id": "stationnements-deneigement",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 125,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "parcs": {
+    "id": "grands-parcs-parcs-d-arrondissements-et-espaces-publics",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 2245,
+    "geometry": "Polygon",
+    "retrieved": "2026-12-03"
+  },
+  "sports": {
+    "id": "installations-recreatives-sportives-et-culturelles",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 3476,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "culture": {
+    "id": "lieux-culturels",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 100,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "oeuvres": {
+    "id": "art-public-information-sur-les-oeuvres-de-la-collection-municipale",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 299,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "ete2020": {
+    "id": "programmation-culturelle-vas",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 174,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "segments": {
+    "id": "segments-routiers-de-collecte-des-temps-de-parcours",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 330,
+    "geometry": "LineString",
+    "retrieved": "2026-12-03"
+  },
+  "qualo": {
+    "id": "rsma-qualite-de-l-eau-en-rive-qualo",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 107,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "rsqa": {
+    "id": "rsqa-liste-des-stations",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 31,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "arbres": {
+    "id": "arbres",
+    "minzoom": 12,
+    "maxzoom": 13,
+    "count": 338039,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "tournages": {
+    "id": "permis-et-autorisations-de-tournage",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 17,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "sim": {
+    "id": "interventions-service-securite-incendie-montreal",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 643,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "appels311": {
+    "id": "requete-311",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 614,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "permis": {
+    "id": "permis-construction",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 536,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "compteurs": {
+    "id": "cyclistes",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 52,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "comptages": {
+    "id": "comptages",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 665,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "previsions-eau": {
+    "id": "previsions-hydrologiques",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 3,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "stations-eau": {
+    "id": "stations-hydrometriques",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 19,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "lidar": {
+    "id": "lidar-aerien-2015",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 684,
+    "geometry": "Polygon",
+    "retrieved": "2026-12-03"
+  },
+  "cameras": {
+    "id": "camera-de-circulation",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 186,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "debits": {
+    "id": "debit-de-circulation",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 1322,
+    "geometry": "LineString",
+    "retrieved": "2026-12-03"
+  },
+  "gel": {
+    "id": "station-meteoroutiere",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 2,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "trajets2019": {
+    "id": "temps-de-parcours-sur-des-segments-routiers-historique",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 226,
+    "geometry": "LineString",
+    "retrieved": "2026-12-03"
+  },
+  "canopee": {
+    "id": "canopee",
+    "minzoom": 12,
+    "maxzoom": 13,
+    "count": 514124,
+    "geometry": "Polygon",
+    "retrieved": "2026-12-03"
+  },
+  "inondations": {
+    "id": "base-de-donnees-des-zones-inondables",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 221,
+    "geometry": "Polygon",
+    "retrieved": "2026-12-03"
+  },
+  "surface": {
+    "id": "modele-numerique-de-surface-mns",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 4320,
+    "geometry": "Point",
+    "retrieved": "2026-12-03"
+  },
+  "lod2": {
+    "id": "lod2",
+    "minzoom": 12,
+    "maxzoom": 14,
+    "count": 29390,
+    "geometry": "Polygon",
+    "retrieved": "2026-12-03"
+  }
+}

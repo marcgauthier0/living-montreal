@@ -14,6 +14,7 @@ export class Runner {
   /** last good output of slow sources, so a restart neither blanks the city nor re-polls everyone */
   private keep: { at: number; newest?: number; ent: Record<string, any[]>; ev: Record<string, any[]>; env: Record<string, any> } = { at: 0, ent: {}, ev: {}, env: {} };
   private get slow() { return !!this.adapter.poll && this.adapter.intervalMs >= 5 * 60e3; }
+  private get stateKey() {return ['state',this.adapter.id,this.adapter.stateVersion].filter(Boolean).join(':');}
 
   constructor(public adapter: Adapter, private store: Store, private db: Db | null, private env = process.env) {
     const a = adapter, id = a.id;
@@ -47,7 +48,7 @@ export class Runner {
   private restore(): number {
     if (!this.slow || !this.db) return 0;
     try {
-      const k = this.db.kvGet('state:' + this.adapter.id); if (!k?.at) return 0; const now = Date.now(), live = (x: any) => !x.expires || x.expires > now; this.keep = k;
+      const k = this.db.kvGet(this.stateKey); if (!k?.at) return 0; const now = Date.now(), live = (x: any) => !x.expires || x.expires > now; this.keep = k;
       for (const [s, l] of Object.entries<any[]>(k.ent)) this.store.setEntities(this.adapter.id, s, l.filter(live)); for (const [s, l] of Object.entries<any[]>(k.ev)) this.store.setEvents(this.adapter.id, s, l.filter(live)); for (const r of Object.values<any>(k.env)) this.store.setEnv(r);
       Object.assign(this.health, this.store.countBy(this.adapter.id), { lastSuccess: k.at, newestObservation: k.newest, state: now - k.at < this.staleAfter ? 'ok' : 'stale' }); return Math.max(0, k.at + this.adapter.intervalMs - now);
     } catch { return 0; }
@@ -64,7 +65,7 @@ export class Runner {
     let wait = a.intervalMs * (0.95 + Math.random() * 0.1), good = true;
     try {
       if (a.poll) await a.poll(this.ctx); else if (a.stream) { await a.stream(this.ctx); wait = 1000; }
-      this.ok(); if (this.slow) { this.keep.at = Date.now(); this.keep.newest = h.newestObservation; try { this.db?.kvSet('state:' + a.id, this.keep, Math.max(3 * a.intervalMs, 864e5)); } catch { /* optional */ } }
+      this.ok(); if (this.slow) { this.keep.at = Date.now(); this.keep.newest = h.newestObservation; try { this.db?.kvSet(this.stateKey, this.keep, Math.max(3 * a.intervalMs, 864e5)); } catch { /* optional */ } }
     } catch (e: any) {
       good = false; h.failures++;
       h.error = String(e?.message ?? e).slice(0, 220);

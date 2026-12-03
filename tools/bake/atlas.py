@@ -1,0 +1,226 @@
+"""Normalize public Montréal data to WGS84 before tiling. Run from the repository root."""
+import csv
+import json
+import math
+import sys
+import zipfile
+from collections import Counter, defaultdict
+from pathlib import Path
+from datetime import datetime, timezone
+
+import fiona
+import ijson
+import rasterio
+from pyproj import Transformer
+from shapely import force_2d, get_coordinates, to_geojson, transform
+from shapely.geometry import box, mapping, shape
+
+RAW = Path(".geo/atlas/raw")
+OUT = Path(".geo/atlas/normalized")
+OUT.mkdir(parents=True, exist_ok=True)
+INPUTS = json.loads(Path("tools/bake/atlas-inputs.json").read_text("utf-8"))
+WEST, SOUTH, EAST, NORTH = -74.01, 45.37, -73.45, 45.73
+REGION = box(WEST, SOUTH, EAST, NORTH)
+MTM = Transformer.from_crs(32188, 4326, always_xy=True)
+POLYGONS = json.loads((RAW / "territoires").read_bytes())["features"]
+CENTRES = {r["properties"]["NOM"]: shape(r["geometry"]).representative_point() for r in POLYGONS}
+
+def number(v):
+    try:
+        return float(str(v).replace(",", "."))
+    except (TypeError, ValueError):
+        return math.nan
+
+def point(x,y):
+    x, y = number(x), number(y)
+    if WEST <= x <= EAST and SOUTH <= y <= NORTH:
+        return {"type":"Point","coordinates":[round(x,5),round(y,5)]}
+
+def feature(g, name, value=""):
+    return {"type":"Feature","properties":{"name":str(name or ""), "value":"" if value is None else str(value)},"geometry":g}
+
+def read_csv(p):
+    with p.open("rb") as b:
+        try:
+            b.read(50000).decode("utf-8-sig")
+            encoding = "utf-8-sig"
+        except UnicodeDecodeError:
+            encoding = "cp1252"
+    with p.open(encoding=encoding,errors="replace",newline="") as f:
+        yield from csv.DictReader(f)
+
+def features(p):
+    with p.open("rb") as f:
+        yield from ijson.items(f,"features.item",use_float=True)
+
+def first(props, keys):
+    for k in keys.split("|"):
+        v = props.get(k)
+        if v is not None and v != "":
+            return str(v)
+    return ""
+
+def trimmed(g, tolerance=0):
+    if not g: return None
+    obj = force_2d(shape(g))
+    if obj.is_empty or not REGION.intersects(obj): return None
+    if not REGION.covers(obj): obj = obj.intersection(REGION)
+    if tolerance: obj = obj.simplify(tolerance)
+    if obj.is_empty or obj.geom_type=="GeometryCollection": return None
+    return json.loads(to_geojson(obj))
+
+def csv_point(r):
+    return point(first(r,"Longitude|longitude|LONGITUDE|LOC_LONG|CoordonneeLongitude"),
+                 first(r,"Latitude|latitude|LATITUDE|LOC_LAT|CoordonneeLatitude"))
+
+def street_segments():
+    for r in read_csv(RAW/"segments-routiers-de-collecte-des-temps-de-parcours"):
+        a,b=point(r["SrcLongitude"],r["SrcLatitude"]),point(r["DestLongitude"],r["DestLatitude"])
+        if a and b:
+            yield r,{"type":"LineString","coordinates":[a["coordinates"],b["coordinates"]]}
+
+def unpack(p, suffixes):
+    directory=OUT.parent/"extract"/p.name
+    with zipfile.ZipFile(p) as z:
+        for n in z.namelist():
+            if n.endswith("/") or not any(n.endswith(s) for s in suffixes): continue
+            dest=(directory/n).resolve()
+            if not dest.is_relative_to(directory.resolve()): raise ValueError(n)
+            if not dest.exists(): z.extract(n,directory)
+    return directory
+
+def native(id,p):
+    if id=="empreintes":
+        folder=unpack(p,["TOIT."+x for x in ["shp","shx","dbf","prj"]])
+        with fiona.open(next(folder.glob("*TOIT.shp"))) as s:
+            proj=Transformer.from_crs(s.crs,4326,always_xy=True)
+            for r in s:
+                g=transform(force_2d(shape(r.geometry)),proj.transform,interleaved=False)
+                yield feature(mapping(g),"Toit municipal","Empreinte du relevé 2016")
+    elif id=="inondations":
+        with zipfile.ZipFile(p) as z:
+            # The FileGDB is a directory whose internal files have multiple extensions.
+            folder=unpack(p,[Path(n).suffix for n in z.namelist() if not n.endswith("/")])
+        db=next(folder.glob("*.gdb"))
+        for layer in fiona.listlayers(db):
+            with fiona.open(db, layer=layer) as s:
+                if not s.crs or "Polygon" not in s.schema["geometry"]:continue
+                proj=Transformer.from_crs(s.crs,4326,always_xy=True)
+                bounds=Transformer.from_crs(4326,s.crs,always_xy=True).transform_bounds(*REGION.bounds)
+                for r in s.filter(bbox=bounds):
+                    g=trimmed(mapping(transform(force_2d(shape(r.geometry)),proj.transform,interleaved=False)),.00003)
+                    if g:yield feature(g,layer,"Zone cartographiée · consulter le millésime officiel")
+    elif id=="surface":
+        folder=unpack(p,[".tif"])
+        with rasterio.open(next(folder.rglob("*.tif"))) as ds:
+            w,h=120,120
+            a=ds.read(1,out_shape=(h,w),resampling=rasterio.enums.Resampling.average,masked=True)
+            tr=ds.transform*ds.transform.scale(ds.width/w,ds.height/h)
+            proj=Transformer.from_crs(ds.crs,4326,always_xy=True)
+            for j in range(h):
+                for i in range(w):
+                    if a.mask is not False and bool(a.mask[j,i]):continue
+                    xy=proj.transform(*(tr*(i+.5,j+.5)))
+                    g=point(*xy)
+                    if g:yield feature(g,"Altitude de surface",f"{a[j,i]:.1f} m · moyenne de cellule, 2015")
+    elif id=="canopee":
+        with zipfile.ZipFile(p) as z, z.open(next(n for n in z.namelist() if n.endswith(".geojson"))) as f:
+            for r in ijson.items(f,"features.item",use_float=True):
+                polygon=shape(r["geometry"]).simplify(2.5)
+                g=trimmed(mapping(transform(polygon,MTM.transform,interleaved=False)))
+                if g:yield feature(g,"Couvert arboré","Canopée 2019")
+
+def convert(id,p,fields):
+    name_key, value_key=(list(fields)+["",""])[:2]
+    if id in ("empreintes","inondations","surface","canopee"):
+        yield from native(id,p)
+    elif id in ("segments","trajets2019"):
+        totals=defaultdict(lambda:[0,0.])
+        if id=="trajets2019":
+            for r in read_csv(p):
+                value=number(r["TravelTime_s"])
+                if math.isfinite(value) and value>=0:
+                    acc=totals[r["LinkId"]];acc[0]+=1;acc[1]+=value
+        for r,g in street_segments():
+            n,seconds=totals[r["LinkID"]]
+            if id=="segments" or n:
+                info=f"{seconds/n:.0f} s en moyenne · {n:,} passages en 2019" if n else r["LinkID"]
+                yield feature(g,r["LinkName"],info+" · liaison entre capteurs")
+    elif id in ("sim","appels311","permis","tournages"):
+        counts=Counter()
+        if id in ("permis","sim"):
+            rows=(r["properties"] for r in features(p))
+        else:rows=read_csv(p)
+        for r in rows:
+            if id=="tournages":
+                key=r["Arrondissement"].strip()
+                counts[key]+=1
+            else:
+                g=csv_point(r)
+                if g:
+                    x,y=g["coordinates"];counts[(math.floor(x*100),math.floor(y*100))]+=1
+        for k,n in counts.items():
+            if id=="tournages":
+                center=CENTRES.get(k)
+                if center:yield feature(point(center.x,center.y),k,f"{n} permis · saison 2026")
+            else:
+                label={"sim":"Interventions passées","appels311":"Requêtes 311","permis":"Permis de construction"}[id]
+                yield feature(point((k[0]+.5)/100,(k[1]+.5)/100),label,f"{n:,} dans la maille de 0,01° · cumul du fichier")
+    elif id in ("comptages","compteurs","qualo","gel"):
+        latest={}
+        for row in read_csv(p) if id=="compteurs" else features(p):
+            r=row.get("properties",row)
+            if id=="compteurs":
+                key=r["instance"];t=r["periode"];g=csv_point(r);name=r["rue_1"]+" / "+r["rue_2"];v=r["volume"]+" passages"
+            elif id=="comptages":
+                key=r["Id_Intersection"];t=r["Date"]+" "+r["Periode"];g=row["geometry"];name=r["Nom_Intersection"]
+                v=str(sum(r.get("Approche_"+s) or 0 for s in ["Nord","Sud","Est","Ouest"]))+" · "+str(r["Description_Code_Banque"])
+            elif id=="qualo":
+                key=r["point_echantillonnage"];t=r.get("date_heure") or "";g=row["geometry"];name=r["nom"]
+                v="Coliformes fécaux : "+str(r.get("signe") or "")+str(r.get("coliformes_fecaux") if r.get("coliformes_fecaux") is not None else "non renseigné")
+            else:
+                key=r["station_id"];t=r["date_texte"];g=row["geometry"];name=r["statio_nom"];v="Gel : "+str(r["prof_gel"])+" "+str(r["unit_gel"])
+            if g and (key not in latest or t>latest[key][0]):
+                latest[key]=t,feature(g,name,str(v)+" · "+t)
+        for t,r in latest.values():
+            g=trimmed(r["geometry"])
+            if g: yield {**r,"geometry":g}
+    elif id=="lidar":
+        for r in read_csv(p):
+            tile=r["tuile_lidar"];x,y=[int(k)*1000 for k in tile.split("-")]
+            g=trimmed(mapping(transform(box(x,y,x+1000,y+1000),MTM.transform,interleaved=False)))
+            if g:yield feature(g,tile,"Index du relevé LiDAR 2015")
+    elif id in ("culture","rsqa","arbres","stations-eau","oeuvres"):
+        rows=json.loads(p.read_bytes()) if id=="oeuvres" else read_csv(p)
+        for r in rows:
+            g=csv_point(r)
+            if not g:continue
+            yield feature(g,first(r,name_key or "Essence_fr|nom"),first(r,value_key or "ARROND_NOM|cours_eau"))
+    else:
+        for r in features(p):
+            a=r["properties"]
+            g=trimmed(r["geometry"],.00001)
+            if not g and id=="stationnements" and a.get("X") and a.get("Y"):
+                g=point(*MTM.transform(number(a["X"]),number(a["Y"])))
+            if g: yield feature(g,first(a,name_key),first(a,value_key))
+
+def run(slug):
+    key,*fields=INPUTS[slug]
+    p=RAW/slug
+    target=OUT/(key+".json")
+    temp=target.with_suffix(".part")
+    count=0
+    with temp.open("w",encoding="utf-8") as f:
+        f.write('{"type":"FeatureCollection","features":[')
+        for r in convert(key,p,fields):
+            if not r["geometry"]:continue
+            if count:f.write(",")
+            json.dump(r,f,separators=(",",":"),ensure_ascii=False,allow_nan=False)
+            count+=1
+        f.write("]}")
+    temp.replace(target)
+    print(key,count,flush=True)
+
+if __name__=="__main__":
+    for slug in sys.argv[1:] or INPUTS:
+        run(slug)

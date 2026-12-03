@@ -1,6 +1,6 @@
 # Démarrer avec Docker
 
-Depuis la racine du dépôt, lancer `docker compose up -d --build`. La géométrie de Ville-Marie est intégrée à l’image. Le volume nommé `data` conserve l’historique entre deux démarrages.
+Depuis la racine du dépôt, lancer `docker compose up -d --build`. L’image inclut les archives de tuiles de l’agglomération et les caractères cartographiques. Le volume nommé `data` conserve l’historique entre deux démarrages.
 
 Ouvrir [Montréal vivant](http://localhost:8787) et consulter [l’état des sources](http://localhost:8787/api/sources). Pour les autobus, ajouter `STM_API_KEY` au fichier `.env` avant le démarrage ou recréer le conteneur après modification.
 

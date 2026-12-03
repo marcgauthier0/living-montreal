@@ -101,6 +101,7 @@ export interface Observation {
 
 export type SourceClass = 'live' | 'near-real-time' | 'scheduled' | 'historical' | 'static' | 'simulated';
 export type IntegrationStatus =
+  | 'on-demand'       // fetched when its map layer is enabled
   | 'planned'         // identified for a future integration
   | 'integrated'      // adapter exists, works with no credentials
   | 'needs-key'       // adapter exists, dormant until a credential is supplied
@@ -168,8 +169,8 @@ export interface Delta {
   health?: SourceHealth[];
 }
 
-/** Ville-Marie pilot area, matching the bundled OpenStreetMap extract. */
-export const BOUNDS = { south: 45.4957, west: -73.5748, north: 45.5044, east: -73.5620 } as const;
-export const CENTER = { lat: 45.50005, lon: -73.5684 } as const;
+/** Metropolitan viewport surrounding the entire agglomeration of Montréal. */
+export const BOUNDS = { south: 45.37, west: -74.01, north: 45.73, east: -73.45 } as const;
+export const CENTER = { lat: 45.53, lon: -73.72 } as const;
 export const inBounds = (lat: number, lon: number, pad = 0) =>
   lat >= BOUNDS.south - pad && lat <= BOUNDS.north + pad && lon >= BOUNDS.west - pad && lon <= BOUNDS.east + pad;

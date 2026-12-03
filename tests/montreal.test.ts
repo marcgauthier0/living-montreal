@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import Database from 'better-sqlite3';
 import { describe, expect, it, vi } from 'vitest';
-import { BOUNDS, inBounds } from '../shared/model.ts';
+import { inMontreal } from '../shared/territory.ts';
+import { atlas } from '../server/src/core/atlas.ts';
 import { loadAdapters, loadRegistry } from '../server/src/core/load.ts';
 import type { AdapterContext } from '../server/src/core/adapter.ts';
 import stm from '../server/src/adapters/montreal/stm.ts';
@@ -11,12 +14,24 @@ describe('Montréal', () => {
     expect(adapters.map(a => a.id).sort()).toEqual(['bixi', 'meteo', 'stm', 'travaux']);
     expect(loadRegistry().map(r => r.id)).toContain('jetee');
   });
-  it('places the city and live layers within the same Ville-Marie area', () => {
-    const city = JSON.parse(readFileSync('web/static/montreal/ville-marie.json', 'utf8'));
-    expect(city.bounds).toEqual([BOUNDS.west, BOUNDS.south, BOUNDS.east, BOUNDS.north]);
-    expect(city.buildings.length).toBeGreaterThan(100);
-    expect(inBounds(45.5003, -73.5676)).toBe(true);
-    expect(inBounds(42.3554, -71.0605)).toBe(false);
+  it('includes all boroughs and linked cities in the layer catalogue and navigation', () => {
+    const areas:{type:string}[]=JSON.parse(readFileSync('web/static/montreal/territoires.json','utf8'));
+    expect(areas).toHaveLength(34);
+    expect(areas.filter(r=>r.type==='Arrondissement')).toHaveLength(19);
+    const catalog=new Map(loadRegistry().map(r=>[r.id,r.status]));
+    for(const layer of Object.values(atlas))expect(catalog.get(layer.id)).toBe('baked');
+    expect(inMontreal(45.552,-73.491)).toBe(false); // Longueuil
+    expect(inMontreal(45.560,-73.715)).toBe(false); // Laval
+  });
+  it.each([[45.406,-73.947],[45.5003,-73.5676],[45.657,-73.501]])('ships building tiles at %f, %f', (lat,lon) => {
+    expect(inMontreal(lat,lon)).toBe(true);
+    const x=Math.floor((lon+180)/360*16384);
+    const y=Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*16384);
+    const db=new Database('atlas/base/detail-'+(x%4)+'.mtiles',{readonly:true,fileMustExist:true});
+    try {
+      const row=db.prepare('SELECT body FROM tiles WHERE z=14 AND x=? AND y=?').get(x,y) as {body:Buffer};
+      expect(gunzipSync(row.body).includes(Buffer.from('building'))).toBe(true);
+    } finally {db.close();}
   });
   it('decodes a GTFS-RT bus reading and drops old observations', async () => {
     const pos = Buffer.alloc(10);

@@ -1,5 +1,11 @@
 # Attribution des données
 
+Le fond local de l’agglomération dans `atlas/base/` provient des contributeurs OpenStreetMap, via OpenFreeMap et OpenMapTiles. L’extrait garde la licence ODbL et son attribution dans la carte. Les glyphes Noto Sans sont distribués sous la SIL Open Font License. [OpenStreetMap](https://www.openstreetmap.org/copyright) · [OpenFreeMap](https://openfreemap.org/) · [OpenMapTiles](https://openmaptiles.org/) · [Licence des glyphes](web/static/montreal/glyphs/OFL.txt)
+
+Les 34 couches de l’atlas comprennent des données de la Ville de Montréal et du gouvernement du Québec. Les transformations comprennent la reprojection en WGS84, la simplification, le découpage en tuiles et, pour certaines archives, l’agrégation géographique ou temporelle. Les volumes municipaux dérivent des altitudes et surfaces du CityGML 2020. Chaque fiche précise le fournisseur, la licence et la ressource d’origine. [Catalogue et attributions par jeu](DATA_SOURCES.md)
+
+Les observations régionales proviennent notamment d’Environnement et Changement climatique Canada et de ses partenaires, de Pêches et Océans Canada, de Ressources naturelles Canada et du Réseau de surveillance de la qualité de l’air de Montréal. Les fournisseurs conservent leurs droits sur leurs données.
+
 | Données | Attribution et transformations | Licence |
 |---|---|---|
 | Extrait de Ville-Marie | © les contributeurs OpenStreetMap. Sélection des empreintes, parties de bâtiments, voies et espaces verts, estimation de hauteurs et conversion JSON par Montréal vivant. Le fichier dérivé `web/static/montreal/ville-marie.json` est redistribué sous ODbL. | [ODbL 1.0](https://www.openstreetmap.org/copyright) |

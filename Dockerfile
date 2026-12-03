@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# The bundled Ville-Marie extract is copied by Vite into dist.
+# Vector tiles are read locally from atlas/. Vite bundles the map and fonts.
 FROM node:22-slim AS build
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
@@ -8,6 +8,7 @@ RUN PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci
 COPY tsconfig.json ./
 COPY shared shared
 COPY registry registry
+COPY atlas atlas
 COPY server server
 COPY tests tests
 COPY web web
@@ -22,6 +23,7 @@ COPY --from=build --chown=node:node /app/dist ./dist
 COPY --chown=node:node server server
 COPY --chown=node:node shared shared
 COPY --chown=node:node registry registry
+COPY --chown=node:node atlas atlas
 RUN mkdir -p data && chown node:node data
 USER node
 EXPOSE 8787

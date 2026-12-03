@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Maquette 3D de Ville-Marie à Montréal.",
+  "description": "Atlas 3D et données publiques de l’agglomération de Montréal.",
   "engines": {
     "node": ">=20"
   },
@@ -17,12 +17,13 @@
     "test": "vitest run",
     "probe": "tsx server/src/probe.ts",
     "registry": "tsx tools/registry-report.ts",
-    "bake": "python tools/bake/montreal.py"
+    "bake": "node tools/bake/build-atlas.mjs"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.0",
     "@fontsource/newsreader": "^5.3.0",
     "better-sqlite3": "^12.11.1",
+    "maplibre-gl": "^6.20.0",
     "three": "^0.187.0",
     "tsx": "^4.23.15",
     "ws": "^8.23.1"
@@ -33,9 +34,11 @@
     "@types/three": "^0.187.0",
     "@types/ws": "^8.18.2",
     "concurrently": "^9.2.5",
+    "geojson-vt": "^5.0.4",
     "playwright": "^1.65.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "vt-pbf": "^3.1.3"
   }
 }
