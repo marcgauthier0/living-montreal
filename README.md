@@ -16,7 +16,7 @@ npm run build
 npm start
 ```
 
-Ouvrez [Montréal vivant](http://localhost:8787). Le fond, les bâtiments et les couches d’archives sont livrés dans le dépôt. Les observations récentes nécessitent une connexion aux fournisseurs. Sur téléphone, le bouton **Couches** ouvre le panneau.
+Ouvrez [Montréal vivant](http://localhost:8787). Le dépôt inclut le fond de carte et les tuiles vectorielles. Les photos historiques se chargent depuis la publication GitHub à mesure que vous explorez. Les observations récentes nécessitent une connexion aux fournisseurs. Sur téléphone, le bouton **Couches** ouvre le panneau.
 
 ## Explorer les données
 
@@ -30,13 +30,24 @@ Ouvrez [Montréal vivant](http://localhost:8787). Le fond, les bâtiments et les
 
 Les compteurs du panneau indiquent les éléments disponibles dans chaque couche. Pour repérer un bâtiment, rapprochez-vous avec la molette ou le bouton **+**. Sur ordinateur, glissez pour déplacer la carte et utilisez le clic droit en glissant pour l’incliner. Cliquez sur un groupe de stations pour le déplier.
 
-Le bouton **Façades et toits en photo · Ville-Marie** ouvre un secteur du centre-ville où 91 textures municipales de 2020 habillent les surfaces 3D. La tuile VM04 contient les images JPEG et les coordonnées de chaque surface. [Source des photos et licence CC BY 4.0](https://www.donneesquebec.ca/recherche/dataset/vmtl-batiments-3d-2020-maquette-lod2-avec-textures)
+## Voyage dans le temps
 
-![Façades et toits photographiés de Ville-Marie dans la carte 3D](docs/media/ville-marie-textures.png)
+Ouvrez **Voyage dans le temps**, choisissez un secteur et glissez le curseur pour comparer les façades et les toits au même endroit. Les quatre crans correspondent aux dates des prises de vue. La caméra garde son angle et son zoom. En vue d’ensemble, les zones ambrées indiquent où des photos sont disponibles. Cliquez dans une zone pour voir les bâtiments.
+
+![Le curseur des relevés et les façades photographiées de Montréal](docs/media/voyage-temps.png)
+
+| Relevé municipal | Tuiles | Secteurs photographiés |
+|---|---:|---|
+| [2009](https://donnees.montreal.ca/dataset/maquette-numerique-batiments-citygml-lod2-avec-textures) | 22 | Ville-Marie et quatre tuiles du Sud-Ouest |
+| [2013](https://donnees.montreal.ca/dataset/maquette-numerique-plateau-mont-royal-batiments-lod2-avec-textures) | 43 | Ville-Marie, Le Sud-Ouest, Le Plateau-Mont-Royal et Outremont |
+| [2016](https://donnees.montreal.ca/dataset/batiment-3d-2016-maquette-citygml-lod2-avec-textures2) | 73 | Ville-Marie, Le Sud-Ouest, Le Plateau-Mont-Royal, Outremont, Verdun et Côte-des-Neiges–Notre-Dame-de-Grâce |
+| [2020](https://donnees.montreal.ca/dataset/batiments-3d-2020-maquette-lod2-avec-textures) | 42 | Ville-Marie, Outremont et Côte-des-Neiges–Notre-Dame-de-Grâce |
+
+Les 80 archives de la Ville donnent **180 tuiles distinctes** après dédoublonnage. La carte utilise **148 445 textures** redimensionnées pour le Web et charge en priorité les bâtiments au centre de la vue. La couverture varie à l’intérieur des arrondissements. Dans une rue sans relevé pour l’année choisie, la carte l’indique et garde le fond actuel. La météo, les transports et les autres couches conservent leurs propres dates. [Archives des photos pour la carte](https://github.com/marcgauthier0/living-montreal/releases/tag/photos-montreal-v1)
 
 Dans **Réseaux et services publics**, explorez les grandes lignes électriques aériennes, les réseaux d’eau associés aux tronçons de rue et la couverture Internet par fibre, câble et DSL. Les polygones Internet décrivent les technologies déclarées dans le secteur. [Données nationales sur les services à large bande](https://open.canada.ca/data/fr/dataset/00a331db-121b-445d-b119-35dbbe3eedd9)
 
-Le [catalogue des 61 sources](DATA_SOURCES.md) donne les liens officiels, les licences, les dates de vérification et la couverture propre à chaque jeu. Les flux à accès limité disposent d’une fiche dans le panneau.
+Le [catalogue des 64 sources](DATA_SOURCES.md) donne les liens officiels, les licences, les dates de vérification et la couverture propre à chaque jeu. Les flux à accès limité disposent d’une fiche dans le panneau.
 
 ## Développement
 

@@ -4,3 +4,18 @@
 @media(max-width:740px){body{grid-template-rows:48px minmax(0,1fr) auto}header,footer{gap:8px;padding:0 10px}.location,footer span{display:none}time,#weather{font-size:.74rem}main{display:flex;flex-direction:column}aside{width:100%;padding:8px 12px;max-height:46dvh;border-right:none;border-bottom:1px solid #bdcfc4}#panel-toggle{display:block}.aside-top h1{font-size:1.65rem;margin:0}.aside-top .kicker{display:none}#panel-content{padding-top:10px}aside.collapsed #panel-content{display:none}#map{flex:1}#home{top:112px}footer{justify-content:flex-end}}
 #entity-search input{margin:8px 0}#matches button{display:block;text-align:left;width:100%;font-size:.8rem;padding:5px;margin-bottom:3px}
 .photo-view{margin-top:8px;padding:8px 10px;width:100%;font-size:.84rem;text-align:left}.photo-view[aria-pressed=true]{background:#e1eee8;border-color:#43816c}.photo-view:disabled{opacity:.6}
+
+#time-dock{position:absolute;top:14px;left:14px;width:300px;max-width:calc(100% - 68px);padding:14px 16px;background:#fffdf7f5;border:1px solid #c5bbaa;border-radius:10px;box-shadow:0 3px 15px #29382b28;color:#283f33}
+.time-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.time-heading h2{font:500 1.5rem/1.1 'Newsreader',Georgia,serif;margin:0}
+#time-close{border:0;background:transparent;font-size:1.3rem;line-height:1;padding:3px 6px}
+#time-dock label{display:flex;align-items:center;justify-content:space-between;font-size:.8rem}
+#time-year{font-variant-numeric:tabular-nums;font-weight:720;color:#895224}
+#time-slider{width:100%;margin:6px 0 0;accent-color:#955b2d}
+#time-ticks{display:flex;justify-content:space-between}
+#time-ticks button{border:0;background:transparent;font:inherit;font-size:.76rem;padding:4px 1px;color:#5a645c}
+#time-ticks button[aria-pressed=true]{font-weight:740;color:#854513;text-decoration:underline;text-underline-offset:3px}
+#photo-sector{font-size:.8rem;margin:7px 0 3px}
+#time-status{font-size:.79rem;line-height:1.35;margin:4px 0}
+#time-dock small{font-size:.67rem;color:#52665a}#photo-credit{color:#315e4f}
+@media(max-width:740px){#time-dock{top:7px;left:7px;padding:9px 12px}.time-heading h2{font-size:1.2rem}.time-heading{margin-bottom:4px}}

@@ -100,6 +100,8 @@ function panel(){
   const groups=new Map<string,HTMLDetailsElement>();
   const hues=['#147359','#b85826','#4f68ae','#9873ab','#346e91','#8c663a','#6a7d36'];
   for(const r of catalog.values()){
+    // The four photo campaigns share the timeline and its year-specific source links.
+    if(r.id.startsWith('photos-'))continue;
     const mappable=tileLayers.has(r.id)||liveIds.has(r.id)||feeds.has(r.id)||['osm','radar'].includes(r.id);
     if(!mappable){
       if(r.docs){const a=document.createElement('a');a.className='info';a.href=r.docs;a.target='_blank';a.rel='noreferrer';a.textContent=r.name+' · '+(r.status==='unavailable'?'flux indisponible':r.auth.includes('Clé')?'clé requise':'fiche officielle');$('links').append(a);}
@@ -152,24 +154,71 @@ async function start(){
   setInterval(refreshLive,30000);
 }
 function updateClock(){const r=live.env.get('meteo');if(r){const w=r.value as {temp:number;station:string};$('weather').textContent=w.temp.toLocaleString('fr-CA')+' °C';$('weather').title=w.station+' · '+date.format(r.t)+' · ECCC';}$('clock').textContent=time.format(Date.now())+' · Montréal';}
-$('district').onchange=()=>{const b=districts.get(($('district') as HTMLSelectElement).value);if(b)scene?.district(b);else scene?.home();};
+$('district').onchange=()=>{
+  const name=($('district') as HTMLSelectElement).value;
+  if(!$('time-dock').hidden && photos?.districts().includes(name)){
+    sector.value=name;photos.focus(name);return;
+  }
+  const bounds=districts.get(name);
+  if(bounds)scene?.district(bounds);else scene?.home();
+};
 $('downtown').onclick=()=>{($('district') as HTMLSelectElement).value='Ville-Marie';scene?.zoomDetail(-73.5681,45.5008);};
 $('home').onclick=()=>{($('district') as HTMLSelectElement).value='';scene?.home();};
 $('tilt').onclick=()=>scene?.tilt();
 const photoButton=$('photo-view') as HTMLButtonElement;
+const slider=$('time-slider') as HTMLInputElement;
+const sector=$('photo-sector') as HTMLSelectElement;
+let photos:Awaited<ReturnType<MontrealScene['surveys']>>|undefined;
+function selectYear(){
+  if(!photos)return;
+  const year=photos.index.years[Number(slider.value)];
+  $('time-year').textContent=String(year);
+  slider.setAttribute('aria-valuetext',String(year));
+  const previous=sector.value;
+  photos.setYear(year);
+  sector.replaceChildren(new Option('Explorer un secteur…',''));
+  for(const name of photos.districts())sector.add(new Option(name,name));
+  if(photos.districts().includes(previous))sector.value=previous;
+  for(const tick of $('time-ticks').querySelectorAll('button'))tick.setAttribute('aria-pressed',String(tick.textContent===String(year)));
+  const source=photos.index.sources.find(s=>s.year===year);
+  if(source)($('photo-credit') as HTMLAnchorElement).href='https://donnees.montreal.ca/dataset/'+source.slug;
+}
+function closeTime(){
+  photos?.stop();$('time-dock').hidden=true;
+  photoButton.setAttribute('aria-pressed','false');
+  photoButton.focus({preventScroll:true});
+}
 photoButton.onclick=async()=>{
-  const on=photoButton.getAttribute('aria-pressed')!=='true';
+  if(!$('time-dock').hidden){closeTime();return;}
   photoButton.disabled=true;
-  $('message').textContent=on?'Chargement des photos de Ville-Marie…':'';
   try{
-    await scene.photoView(on);
-    photoButton.setAttribute('aria-pressed',String(on));
-    $('photo-credit').hidden=!on;
-    if(on){($('district') as HTMLSelectElement).value='Ville-Marie';if(innerWidth<=740)collapse(true);}
-    $('message').textContent=on?'Photos du secteur de Ville-Marie · Ville de Montréal, 2020':'';
-  }catch(e){console.error(e);$('message').textContent='Photos indisponibles. Vous pouvez réessayer.';}
+    photos=await scene.surveys(({text,retry})=>{
+      if($('time-status').textContent!==text)$('time-status').textContent=text;
+      $('photo-retry').hidden=!retry;
+    });
+    if(!$('time-ticks').childElementCount){
+      slider.max=String(photos.index.years.length-1);slider.value=slider.max;
+      for(const [i,year] of photos.index.years.entries()){
+        const tick=document.createElement('button');tick.textContent=String(year);
+        tick.onclick=()=>{slider.value=String(i);selectYear();};
+        $('time-ticks').append(tick);
+      }
+    }
+    $('time-dock').hidden=false;photoButton.setAttribute('aria-pressed','true');
+    $('message').textContent='';selectYear();
+    if(scene.map.getZoom()<13){
+      const area=($('district') as HTMLSelectElement).value||'Ville-Marie';
+      if(photos.districts().includes(area)){sector.value=area;photos.focus(area);}
+    }
+    if(innerWidth<=740)collapse(true);
+    slider.focus({preventScroll:true});
+  }catch(e){console.error(e);$('message').textContent='Catalogue photo indisponible. Cliquez pour réessayer.';}
   finally{photoButton.disabled=false;}
 };
+slider.oninput=selectYear;
+sector.onchange=()=>{if(sector.value)photos?.focus(sector.value);};
+$('time-close').onclick=closeTime;
+$('photo-retry').onclick=()=>photos?.retry();
 $('close').onclick=()=>{selected='';$('detail').hidden=true;};
 function collapse(value:boolean){$('sidebar').classList.toggle('collapsed',value);$('panel-toggle').setAttribute('aria-expanded',String(!value));requestAnimationFrame(()=>scene?.map.resize());}
 collapse(innerWidth<=740);$('panel-toggle').onclick=()=>collapse(!$('sidebar').classList.contains('collapsed'));

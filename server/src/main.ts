@@ -16,6 +16,7 @@ import { Runner } from './core/runtime.ts';
 import { Store } from './core/store.ts';
 import { userAgent } from './core/http.ts';
 import { atlas, serveTile } from './core/atlas.ts';
+import {surveys,photoTile} from './core/photo-surveys.ts';
 import { mapFeed } from './core/map-feeds.ts';
 import { mapFeedIds } from '../../shared/map-feeds.ts';
 
@@ -124,6 +125,7 @@ async function api(req: IncomingMessage, res: ServerResponse, u: URL) {
   const key = clientKey(req, TRUST), P = u.pathname, cls = P === '/api/stream' ? 'stream' : P.startsWith('/api/history/') || P === '/api/snapshot' ? 'history' : P === '/api/img' ? 'lookup' : 'api';
   if (P !== '/api/health' && !allow(key, cls)) return tooMany(res);
   if (P === '/api/atlas') return send(req,res,atlas,200,'public, max-age=3600');
+  if (P === '/api/photo-surveys') return body(res,await cachedBody('photo-index',3600000,()=>gz(JSON.stringify(surveys))),'public, max-age=300');
   if (P.startsWith('/api/layers/')) {
     const id=mapFeedIds.find(s=>P==='/api/layers/'+s);
     if(!id)return send(req,res,{error:'Couche inconnue'},404);
@@ -201,7 +203,10 @@ const server = createServer({ keepAliveTimeout: 65000, headersTimeout: 15000, re
   tally.req++; let u: URL; try { u = new URL(req.url ?? '/', 'http://x'); } catch { res.writeHead(400).end(); return; }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
   const fail = (e: unknown) => { if (e instanceof Busy) return res.headersSent ? void res.destroy() : tooMany(res, 5); tally.err++; console.error(u.pathname, e); if (!res.headersSent) send(req, res, { error: 'internal' }, 500); else res.destroy(); };
-  if (u.pathname.startsWith('/api/')) api(req, res, u).catch(fail);
+  if(u.pathname.startsWith('/api/photo-surveys/')){
+    if(!allow(clientKey(req,TRUST),'tiles'))return tooMany(res);
+    photoTile(req,res,u.pathname).catch(fail);
+  } else if (u.pathname.startsWith('/api/')) api(req, res, u).catch(fail);
   else try {
     if (u.pathname.startsWith('/atlas/')) {
       if (!allow(clientKey(req,TRUST),'tiles')) return tooMany(res);

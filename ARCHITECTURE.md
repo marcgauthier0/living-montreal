@@ -25,4 +25,20 @@ Le script télécharge les ressources décrites dans le registre, normalise les 
 
 Les millésimes et les agrégations sont propres aux jeux de données. Le manifeste compte des objets rendus, parmi lesquels des points, des polygones, des tronçons et des mailles. [Catalogue des sources](DATA_SOURCES.md)
 
-Pour reconstruire la vue photo, ouvrez l’archive municipale **Ville-Marie GML 01–06** et conservez le fichier intérieur `VM04_2020_GML.zip`. Lancez `python tools/bake/photo-block.py chemin/VM04_2020_GML.zip`. Le script triangule les surfaces CityGML avec leurs coordonnées UV et intègre les JPEG redimensionnés au modèle glTF local. La carte charge ce modèle quand on active le bouton photo. [Archive source de Ville-Marie](https://donnees.montreal.ca/dataset/79029901-8e40-4f7b-8aca-a2f10abde023/resource/7bff216d-bf3f-4c90-8677-2aceca08a360/download/vm_2020_gml_01_06.zip)
+## Archives photographiques
+
+Le curseur sélectionne un relevé municipal et affiche sa couverture en vue d’ensemble. À partir du zoom 15,5, le navigateur charge les fragments proches du centre de la vue. Il libère les modèles sortis de la vue et masque les volumes de fond situés dans l’emprise des surfaces chargées.
+
+`/api/photo-surveys` fournit les années, les sources, les emprises et les plages d’octets. Chaque fichier .pack contient une suite de modèles GLB compressés individuellement en gzip. Le serveur extrait le fragment demandé depuis le disque ou par requête HTTP Range à la publication GitHub, puis vérifie son empreinte avant de le servir. Pour une installation hors ligne, téléchargez les fichiers .pack de la publication dans un dossier et définissez `PHOTO_PACK_DIR` sur ce dossier avant de lancer le serveur.
+
+Pour reconstruire les archives, installez les dépendances Python ci-dessus et choisissez un dossier de cache assez grand pour les ZIP municipaux et les fichiers temporaires. Les commandes suivantes partent de la racine du dépôt.
+
+```sh
+node tools/bake/survey-download.mjs .geo/photo-atlas/raw
+python tools/bake/survey-tiles.py .geo/photo-atlas/raw --workers 4
+python tools/bake/survey-index.py .geo/photo-atlas/raw
+```
+
+Le convertisseur conserve les associations entre images et coordonnées UV, triangule les surfaces et redimensionne les images pour le navigateur. Certaines faces des fichiers sources contiennent des coordonnées de texture indéfinies et sont ignorées. Les modèles sont regroupés en cellules de 160 m et découpés en fragments. Les fichiers .pack locaux se trouvent dans `.geo/photo-atlas/packs/`. L’index vérifie chaque GLB et consigne les empreintes SHA-256 des fragments et des archives. Le mainteneur peut publier les fichiers dans la version GitHub préparée à cet effet avec `node tools/bake/survey-upload.mjs`.
+
+[Relevés municipaux et droits de réutilisation](DATA_LICENSES.md)

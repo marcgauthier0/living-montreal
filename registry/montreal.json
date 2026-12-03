@@ -105,10 +105,79 @@
     "license": "CC BY 4.0",
     "class": "static",
     "status": "baked",
-    "limitations": "Volumes simplifiés dérivés de 42 tuiles CityGML 2020. La vue photo détaillée couvre un secteur de la tuile VM04 dans Ville-Marie, avec les images JPEG et les coordonnées de texture municipales.",
+    "limitations": "Volumes simplifiés de 42 tuiles CityGML 2020. Le bouton Voyage dans le temps affiche les photos des façades et des toits de ce relevé.",
     "tested": {
       "at": "2026-12-03",
       "result": "29 390 éléments cartographiques dans les tuiles locales."
+    }
+  },
+  {
+    "id": "photos-2009",
+    "name": "Bâtiments 3D photographiés en 2009",
+    "provider": "Ville de Montréal",
+    "docs": "https://donnees.montreal.ca/dataset/maquette-numerique-batiments-citygml-lod2-avec-textures",
+    "endpoint": null,
+    "dataType": "CityGML",
+    "category": "géométrie",
+    "coverage": "Ville-Marie et quatre tuiles du Sud-Ouest",
+    "auth": "Publique",
+    "pricing": "Données ouvertes",
+    "rateLimit": "Voir le fournisseur",
+    "updateFrequency": "Voir le catalogue",
+    "observedLatency": null,
+    "license": "CC BY 4.0",
+    "class": "static",
+    "status": "baked",
+    "limitations": "Façades et toits dans Voyage dans le temps. Ville-Marie et quatre tuiles du Sud-Ouest.",
+    "tested": {
+      "at": "2026-12-03",
+      "result": "22 tuiles de ce relevé dans le catalogue photo."
+    }
+  },
+  {
+    "id": "photos-2013",
+    "name": "Bâtiments 3D photographiés en 2013",
+    "provider": "Ville de Montréal",
+    "docs": "https://donnees.montreal.ca/dataset/maquette-numerique-plateau-mont-royal-batiments-lod2-avec-textures",
+    "endpoint": null,
+    "dataType": "CityGML",
+    "category": "géométrie",
+    "coverage": "Ville-Marie, Le Sud-Ouest, Le Plateau-Mont-Royal et Outremont",
+    "auth": "Publique",
+    "pricing": "Données ouvertes",
+    "rateLimit": "Voir le fournisseur",
+    "updateFrequency": "Voir le catalogue",
+    "observedLatency": null,
+    "license": "CC BY 4.0",
+    "class": "static",
+    "status": "baked",
+    "limitations": "Façades et toits dans Voyage dans le temps. Ville-Marie, Le Sud-Ouest, Le Plateau-Mont-Royal et Outremont.",
+    "tested": {
+      "at": "2026-12-03",
+      "result": "43 tuiles de ce relevé dans le catalogue photo."
+    }
+  },
+  {
+    "id": "photos-2016",
+    "name": "Bâtiments 3D photographiés en 2016",
+    "provider": "Ville de Montréal",
+    "docs": "https://donnees.montreal.ca/dataset/batiment-3d-2016-maquette-citygml-lod2-avec-textures2",
+    "endpoint": null,
+    "dataType": "CityGML",
+    "category": "géométrie",
+    "coverage": "Ville-Marie, Le Sud-Ouest, Le Plateau-Mont-Royal, Outremont, Verdun et Côte-des-Neiges–Notre-Dame-de-Grâce",
+    "auth": "Publique",
+    "pricing": "Données ouvertes",
+    "rateLimit": "Voir le fournisseur",
+    "updateFrequency": "Voir le catalogue",
+    "observedLatency": null,
+    "license": "CC BY 4.0",
+    "class": "static",
+    "status": "baked",
+    "limitations": "Façades et toits dans Voyage dans le temps. Ville-Marie, Le Sud-Ouest, Le Plateau-Mont-Royal, Outremont, Verdun et Côte-des-Neiges–Notre-Dame-de-Grâce.",
+    "tested": {
+      "at": "2026-12-03",
+      "result": "73 tuiles de ce relevé dans le catalogue photo."
     }
   },
   {

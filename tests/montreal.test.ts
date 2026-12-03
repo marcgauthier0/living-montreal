@@ -7,8 +7,25 @@ import { atlas } from '../server/src/core/atlas.ts';
 import { loadAdapters, loadRegistry } from '../server/src/core/load.ts';
 import type { AdapterContext } from '../server/src/core/adapter.ts';
 import stm from '../server/src/adapters/montreal/stm.ts';
+import type {SurveyIndex} from '../shared/photo-surveys.ts';
 
 describe('Montréal', () => {
+  it('indexes every textured municipal survey with contiguous, verifiable GLB ranges',()=>{
+    const index:SurveyIndex=JSON.parse(readFileSync('atlas/photo-surveys.json','utf8'));
+    expect(index.years).toEqual([2009,2013,2016,2020]);
+    expect(index.years.map(year=>index.packs.filter(p=>p.year===year).length)).toEqual([22,43,73,42]);
+    expect(new Set(index.packs.map(p=>p.source))).toEqual(new Set(index.sources.map(s=>s.id)));
+    expect(new Set(index.packs.map(p=>p.key)).size).toBe(index.packs.length);
+    for(const p of index.packs){
+      expect(p.sha).toMatch(/^[a-f0-9]{64}$/);
+      let end=0;
+      for(const c of p.chunks){
+        if(c[6]!==end || c[7]<=0 || !/^[a-f0-9]{24}$/.test(c[9]))throw Error('Invalid range in '+p.key);
+        end+=c[7];
+      }
+      expect(end).toBe(p.size);
+    }
+  });
   it('limits the live sources to the published Montréal adapters', async () => {
     const adapters = await loadAdapters();
     expect(adapters.map(a => a.id).sort()).toEqual(['bixi', 'meteo', 'stm', 'travaux']);

@@ -5,14 +5,22 @@
 <main><aside id="sidebar"><div class="aside-top"><div><p class="kicker">Atlas 3D</p><h1>Montréal</h1></div><button id="panel-toggle" aria-expanded="true" aria-controls="panel-content">Couches</button></div>
 <div id="panel-content"><label class="field">Territoire<select id="district"><option value="">Toute l’agglomération</option></select></label>
 <div class="views"><button id="downtown">Centre-ville en 3D</button><button id="tilt">Vue inclinée</button></div>
-<button id="photo-view" class="photo-view" aria-pressed="false" disabled>Façades et toits en photo · Ville-Marie</button>
-<small id="photo-credit" hidden>Photos © Ville de Montréal, 2020 · <a href="https://www.donneesquebec.ca/recherche/dataset/vmtl-batiments-3d-2020-maquette-lod2-avec-textures" target="_blank" rel="noreferrer">Source et licence</a></small>
+<button id="photo-view" class="photo-view" aria-pressed="false" aria-controls="time-dock" disabled>Voyage dans le temps</button>
 <h2>Couches de données</h2><input id="filter" type="search" aria-label="Filtrer les sources" placeholder="Rechercher une source…">
 <div id="layers" aria-label="Couches de la carte"></div>
 <details id="entity-search"><summary>Trouver une station, un permis ou un bus</summary><input id="find-entity" type="search" aria-label="Nom, adresse ou identifiant" placeholder="Nom, adresse ou identifiant…"><div id="matches"></div></details>
 <details id="reference"><summary>Autres sources du catalogue</summary><div id="links"></div></details>
 </div></aside>
 <section id="map" aria-label="Carte interactive de l’agglomération de Montréal"><div id="canvas"></div>
+<section id="time-dock" aria-label="Voyage dans le temps" hidden>
+<div class="time-heading"><h2>Voyage dans le temps</h2><button id="time-close" aria-label="Fermer le voyage dans le temps">×</button></div>
+<label for="time-slider">Année des photos <output id="time-year" for="time-slider">2020</output></label>
+<input id="time-slider" type="range" min="0" max="3" step="1" value="3" aria-valuetext="2020">
+<div id="time-ticks" aria-label="Choisir un relevé"></div>
+<select id="photo-sector" aria-label="Explorer un secteur photographié"></select>
+<p id="time-status" role="status"></p><button id="photo-retry" hidden>Réessayer</button>
+<small><a id="photo-credit" rel="noreferrer" target="_blank">Photos de la Ville de Montréal</a> · Fond et services actuels</small>
+</section>
 <button id="home" aria-label="Recentrer toute l’agglomération" title="Vue d’ensemble">⌂</button>
 <div id="message" role="status">Chargement de l’agglomération…</div>
 <article id="detail" hidden><button id="close" aria-label="Fermer la fiche">×</button><div id="selection" aria-live="polite"></div></article></section>
