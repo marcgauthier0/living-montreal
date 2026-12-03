@@ -1,8 +1,8 @@
-# Living Boston on one small server.
+# Montréal vivant on one small server.
 #   docker compose up -d --build                     app only, on 127.0.0.1:8787
 #   docker compose --profile tunnel up -d --build    plus Cloudflare Tunnel (recommended: no open ports)
 #   docker compose --profile caddy up -d --build     plus Caddy with its own HTTPS certificate
-name: living-boston
+name: living-montreal
 
 x-logging: &logging
   driver: json-file
@@ -11,7 +11,7 @@ x-logging: &logging
 services:
   app:
     build: .
-    image: living-boston
+    image: living-montreal
     restart: unless-stopped
     init: true
     env_file:
@@ -25,7 +25,7 @@ services:
     ports: ["127.0.0.1:8787:8787"]
     volumes:
       - data:/app/data
-      - ./web/public/city:/app/web/public/city:ro
+
     read_only: true
     tmpfs: ["/tmp:size=32m"]
     cap_drop: [ALL]

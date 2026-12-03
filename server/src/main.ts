@@ -15,7 +15,7 @@ import { loadAdapters, loadRegistry, ROOT } from './core/load.ts';
 import { Runner } from './core/runtime.ts';
 import { Store } from './core/store.ts';
 import { userAgent } from './core/http.ts';
-import { Intelligence } from './intel/engine.ts';
+
 
 loadEnv(); installLog(); startWatchdog();
 const gz = promisify(gzip);
@@ -25,7 +25,7 @@ const FRAME_HOURS = +(process.env.FRAME_HOURS ?? 48), EVENT_DAYS = +(process.env
 
 const store = new Store();
 let db: Db | null = null;
-try { db = new Db(join(DATA, 'living.db')); } catch (e) { console.error('history disabled:', e); }
+try { db = new Db(join(DATA, 'montreal.db')); } catch (e) { console.error('history disabled:', e); }
 const registry = loadRegistry();
 const skip = (process.env.DISABLE_ADAPTERS ?? '').split(',').filter(Boolean).map((s) => new RegExp(s.trim()));
 const adapters = (await loadAdapters()).filter((a) => !skip.some((r) => r.test(a.id)));
@@ -35,7 +35,7 @@ console.log(`${adapters.length} adapters, ${registry.length} registry records`);
 const startPolling = () => runners.sort((a, b) => a.adapter.intervalMs - b.adapter.intervalMs).forEach((r, i) => r.start(Math.min(i * 220, 20000)));
 for (const a of adapters) if (!registry.some((r) => r.id === a.id)) console.warn(`adapter ${a.id} has no registry record`);
 
-const intel = new Intelligence(store, db);
+
 const seen = new Map<string, string>();
 const safe = (name: string, fn: () => void) => () => { try { fn(); } catch (e) { console.error(`${name}:`, e); } };
 const timers = [
@@ -44,9 +44,9 @@ const timers = [
   setInterval(safe('frame', () => db?.writeFrame(store)), FRAME_MS),
   setInterval(safe('events', () => db?.writeEvents(store, seen)), 60000),
   setInterval(safe('prune', () => db?.prune(FRAME_HOURS, EVENT_DAYS)), 15 * 60e3),
-  setInterval(safe('intel', () => intel.tick()), 20000),
+
 ];
-setTimeout(safe('intel', () => intel.tick()), 15000);
+
 
 // ---------------------------------------------------------------- protection
 const TRUST = process.env.TRUST_PROXY ?? '';
@@ -70,7 +70,7 @@ function send(req: IncomingMessage, res: ServerResponse, body: unknown, status =
   res.writeHead(status, { 'content-type': 'application/json', 'cache-control': cache, 'x-content-type-options': 'nosniff', ...(gz ? { 'content-encoding': 'gzip' } : {}) });
   res.end(gz ? gzipSync(s, { level: 5 }) : s);
 }
-const DIST = join(ROOT, 'dist'), PUB = join(ROOT, 'web/public');
+const DIST = join(ROOT, 'dist');
 /** Files never change under a running server, so their stats (and brotli of small text) are cached. */
 const stats = new Map<string, Stats | null>(); const brs = new Map<string, Buffer>(); const tiles = new BodyCache(+(process.env.TILE_CACHE_MB ?? 96) * 1e6);
 const stat = (p: string) => { let x = stats.get(p); if (x === undefined) { try { x = statSync(p); if (!x.isFile()) x = null; } catch { x = null; } if (stats.size > 20000) stats.clear(); stats.set(p, x); } return x; };
@@ -86,11 +86,12 @@ function index(req: IncomingMessage, res: ServerResponse) {
 function file(req: IncomingMessage, res: ServerResponse, u: URL) {
   let rel = ''; try { rel = normalize(decodeURIComponent(u.pathname)).replace(/^([/\\])+/, ''); } catch { res.writeHead(400).end(); return; }
   if (rel.includes('\0') || rel.split(/[/\\]/).includes('..')) { res.writeHead(400).end(); return; }
-  const city = rel.startsWith('city/'), key = clientKey(req, TRUST); if (!allow(key, city || rel.startsWith('assets/') ? 'tiles' : 'page')) return tooMany(res);
+  const key = clientKey(req, TRUST); if (!allow(key, rel.startsWith('assets/') ? 'tiles' : 'page')) return tooMany(res);
   if (rel === '' || rel === 'index.html') return stat(join(DIST, 'index.html')) ? index(req, res) : void res.writeHead(503, { 'content-type': 'text/plain' }).end('not built yet: npm run build');
-  for (const root of city ? [PUB] : [DIST]) for (const enc of ['gzip', ''] as const) {
+  const root = DIST;
+  for (const enc of ['gzip', ''] as const) {
     const f = join(root, rel), p = enc ? f + '.gz' : f; if (!p.startsWith(root)) continue; const st = stat(p); if (!st) continue;
-    const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`, versioned = rel.startsWith('assets/') || (city && u.searchParams.has('v'));
+    const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`, versioned = rel.startsWith('assets/');
     const head: Record<string, string> = { ...SECURITY, 'content-type': MIME[extname(f)] ?? 'application/octet-stream', etag: tag, 'accept-ranges': 'none', 'cache-control': versioned ? 'public, max-age=31536000, immutable' : rel === 'city/meta.json' ? 'public, max-age=60, must-revalidate' : 'public, max-age=3600' };
     if (req.headers['if-none-match'] === tag) { res.writeHead(304, head).end(); return; }
     if (!enc && /\.(js|css|svg|json|webmanifest)$/.test(f) && st.size < 3e6 && /\bbr\b/.test(String(req.headers['accept-encoding'] ?? ''))) { let b = brs.get(p); if (!b) brs.set(p, (b = brotliCompressSync(readFileSync(p), { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }))); res.writeHead(200, { ...head, 'content-encoding': 'br', vary: 'accept-encoding', 'content-length': String(b.length) }); res.end(req.method === 'HEAD' ? undefined : b); return; }
@@ -101,7 +102,7 @@ function file(req: IncomingMessage, res: ServerResponse, u: URL) {
     if (st.size <= 400e3) { let b = tiles.get(p); if (b) { res.end(b); return; } const slot = p; readFile(slot).then((x) => { tiles.set(slot, x); res.end(x); }, () => res.destroy()); return; }
     pipe(createReadStream(p), res); return;
   }
-  res.writeHead(404, { ...SECURITY, 'content-type': 'text/plain', 'cache-control': city ? 'public, max-age=60' : 'no-store' }).end('not found');
+  res.writeHead(404, { ...SECURITY, 'content-type': 'text/plain', 'cache-control': 'no-store' }).end('not found');
 }
 function pipe(s: ReturnType<typeof createReadStream>, res: ServerResponse) { s.on('error', () => res.destroy()); res.on('close', () => s.destroy()); s.pipe(res); }
 
@@ -113,12 +114,11 @@ function cached<T>(key: string, ttl: number, fn: () => Promise<T>): Promise<T> {
   while (memo.size > 160) memo.delete(memo.keys().next().value!);
   return v;
 }
-let predictBudget = 3; setInterval(() => { predictBudget = Math.min(3, predictBudget + 1); }, 20000);
 
 const num = (v: string | null, d: number) => { const n = Number(v); return v && Number.isFinite(n) ? n : d; };
 async function api(req: IncomingMessage, res: ServerResponse, u: URL) {
   const q = u.searchParams;
-  const key = clientKey(req, TRUST), P = u.pathname, cls = P === '/api/stream' ? 'stream' : P.startsWith('/api/history/') || P === '/api/snapshot' ? 'history' : P === '/api/predictions' || P === '/api/img' ? 'lookup' : 'api';
+  const key = clientKey(req, TRUST), P = u.pathname, cls = P === '/api/stream' ? 'stream' : P.startsWith('/api/history/') || P === '/api/snapshot' ? 'history' : P === '/api/img' ? 'lookup' : 'api';
   if (P !== '/api/health' && !allow(key, cls)) return tooMany(res);
   switch (u.pathname) {
     case '/api/stream': if (streams.open(req, res, key) === 'full') tooMany(res, 30); return;
@@ -149,15 +149,6 @@ async function api(req: IncomingMessage, res: ServerResponse, u: URL) {
     case '/api/history/context': {
       const t = Math.floor(num(q.get('t'), Date.now()) / 300e3) * 300e3;
       return body(res, await cachedBody('ctx' + t, 60000, () => heavy.run(() => gz(JSON.stringify({ env: db?.envAt(t) ?? [], events: [], obs: db?.obsBetween(t - 3600e3, t + 300e3) ?? [] })))), 'public, max-age=60');
-    }
-    case '/api/predictions': {
-      const id = q.get('stop') ?? '';
-      if (!/^[\w.-]{1,40}$/.test(id)) return send(req, res, { error: 'bad stop' }, 400);
-      const r = runners.find((x) => x.adapter.id === 'mbta-vehicles'); if (!r) return send(req, res, []);
-      const hit = memo.get('p:' + id);
-      if (!(hit && Date.now() - hit.at < 25000) && predictBudget <= 0) return send(req, res, { error: 'busy' }, 429);
-      const { stopPredictions } = await import('./adapters/transit/_predictions.ts');
-      return send(req, res, await cached('p:' + id, 25000, () => { predictBudget--; return stopPredictions(r.ctx, id); }));
     }
     case '/api/img': return image(req, res, q);
   }
@@ -203,7 +194,7 @@ const server = createServer({ keepAliveTimeout: 65000, headersTimeout: 15000, re
 server.maxConnections = +(process.env.MAX_CONNECTIONS ?? 2000); server.on('clientError', (_e, sock) => { if (sock.writable) sock.end('HTTP/1.1 400 Bad Request\r\nconnection: close\r\n\r\n'); });
 // own the port before polling: a second copy must never query every source twice
 server.on('error', (e) => { console.error('cannot serve:', e); process.exit(1); });
-server.listen(PORT, HOST, () => { console.log(`Living Boston server on http://localhost:${PORT}`); startPolling(); });
+server.listen(PORT, HOST, () => { console.log(`Living Montréal on http://localhost:${PORT}`); startPolling(); });
 
 process.on('unhandledRejection', (e) => console.error('unhandled', e));
 let faults = 0; setInterval(() => { faults = 0; }, 60000).unref();

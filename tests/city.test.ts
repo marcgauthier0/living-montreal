@@ -13,7 +13,7 @@ import type { CityEvent, Entity } from '../shared/model.ts';
 
 describe('registry', async () => {
   const reg = loadRegistry(), ad = await loadAdapters();
-  it('has unique ids and required fields', () => { expect(new Set(reg.map((r) => r.id)).size).toBe(reg.length); const bad = reg.filter((r) => !r.name || !r.provider || !r.license || !['live', 'near-real-time', 'scheduled', 'historical', 'static', 'simulated'].includes(r.class) || !['integrated', 'needs-key', 'baked', 'verified', 'restricted', 'unavailable', 'rejected'].includes(r.status)); expect(bad.map((r) => r.id)).toEqual([]); });
+  it('has unique ids and required fields', () => { expect(new Set(reg.map((r) => r.id)).size).toBe(reg.length); const bad = reg.filter((r) => !r.name || !r.provider || !r.license || !['live', 'near-real-time', 'scheduled', 'historical', 'static', 'simulated'].includes(r.class) || !['integrated', 'needs-key', 'baked', 'planned', 'verified', 'restricted', 'unavailable', 'rejected'].includes(r.status)); expect(bad.map((r) => r.id)).toEqual([]); });
   it('describes every adapter', () => { const ids = new Set(reg.map((r) => r.id)); expect(ad.filter((a) => !ids.has(a.id)).map((a) => a.id)).toEqual([]); });
   it('never claims an integration that has no adapter', () => { const ids = new Set(ad.map((a) => a.id)); expect(reg.filter((r) => r.status === 'integrated' && !ids.has(r.id) && !ids.has((r.adapter ?? '').split(/[\s,\n]/)[0])).map((r) => r.id)).toEqual([]); });
   it('requires keys for everything marked needs-key', () => { expect(reg.filter((r) => r.status === 'needs-key').map((r) => r.id).filter((id) => { const a = ad.find((x) => x.id === id); return a && !a.requires?.length; })).toEqual([]); });
@@ -21,7 +21,7 @@ describe('registry', async () => {
 });
 
 describe('sky', () => {
-  it('puts the sun where the almanac says', () => { const rise = sunMoon(Date.parse('2026-11-30T06:54:00-05:00')).sun.alt, set = sunMoon(Date.parse('2026-11-30T16:13:00-05:00')).sun.alt; expect(Math.abs(rise + 0.8)).toBeLessThan(1); expect(Math.abs(set + 0.8)).toBeLessThan(1); const noon = sunMoon(Date.parse('2026-06-21T12:46:00-04:00')).sun; expect(noon.alt).toBeCloseTo(71.1, 0); expect(noon.az).toBeGreaterThan(176); expect(noon.az).toBeLessThan(184); });
+  it('puts the sun where the almanac says', () => { const rise = sunMoon(Date.parse('2026-11-30T06:54:00-05:00'), 42.3554, -71.0605).sun.alt, set = sunMoon(Date.parse('2026-11-30T16:13:00-05:00'), 42.3554, -71.0605).sun.alt; expect(Math.abs(rise + 0.8)).toBeLessThan(1); expect(Math.abs(set + 0.8)).toBeLessThan(1); const noon = sunMoon(Date.parse('2026-06-21T12:46:00-04:00'), 42.3554, -71.0605).sun; expect(noon.alt).toBeCloseTo(71.1, 0); expect(noon.az).toBeGreaterThan(176); expect(noon.az).toBeLessThan(184); });
   it('knows the moon phase', () => { expect(sunMoon(Date.parse('2026-11-24T14:54:00Z')).illum).toBeGreaterThan(0.98); expect(sunMoon(Date.parse('2026-12-09T00:52:00Z')).illum).toBeLessThan(0.03); });
   it('turns the leaves in October and drops them by December', () => { expect(phenology(Date.UTC(2026, 6, 1)).leaf).toBe(1); expect(phenology(Date.UTC(2026, 9, 20)).autumn).toBeGreaterThan(0.8); expect(phenology(Date.UTC(2026, 11, 5)).leaf).toBeLessThan(0.05); });
 });

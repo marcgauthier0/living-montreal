@@ -101,6 +101,7 @@ export interface Observation {
 
 export type SourceClass = 'live' | 'near-real-time' | 'scheduled' | 'historical' | 'static' | 'simulated';
 export type IntegrationStatus =
+  | 'planned'         // identified for a future integration
   | 'integrated'      // adapter exists, works with no credentials
   | 'needs-key'       // adapter exists, dormant until a credential is supplied
   | 'baked'           // consumed at build time by the geodata pipeline
@@ -167,8 +168,8 @@ export interface Delta {
   health?: SourceHealth[];
 }
 
-/** Greater Boston: everything we ingest is clipped to this unless it is sky or sea context. */
-export const BOUNDS = { south: 42.15, west: -71.34, north: 42.58, east: -70.74 } as const;
-export const CENTER = { lat: 42.3554, lon: -71.0605 } as const;
+/** Ville-Marie pilot area, matching the bundled OpenStreetMap extract. */
+export const BOUNDS = { south: 45.4957, west: -73.5748, north: 45.5044, east: -73.5620 } as const;
+export const CENTER = { lat: 45.50005, lon: -73.5684 } as const;
 export const inBounds = (lat: number, lon: number, pad = 0) =>
   lat >= BOUNDS.south - pad && lat <= BOUNDS.north + pad && lon >= BOUNDS.west - pad && lon <= BOUNDS.east + pad;
