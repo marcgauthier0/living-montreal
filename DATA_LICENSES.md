@@ -1,8 +1,12 @@
 # Attribution des données
 
+Les photos des façades et des toits de la vue détaillée proviennent de **Ville de Montréal, Bâtiments 3D 2020**, tuile VM04, répertoire `VM04_2020_Appearance/`. Les JPEG sont redimensionnés et appliqués à la géométrie municipale avec les coordonnées de texture du CityGML. [Fiche du relevé](https://www.donneesquebec.ca/recherche/dataset/vmtl-batiments-3d-2020-maquette-lod2-avec-textures) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+
+La couverture Internet provient des Données nationales sur les services à large bande d’ISDE. La carte regroupe les technologies filaires par hexagone et limite leur affichage à l’agglomération. [Fiche fédérale](https://open.canada.ca/data/fr/dataset/00a331db-121b-445d-b119-35dbbe3eedd9) · [Licence du gouvernement ouvert – Canada](https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada)
+
 Le fond local de l’agglomération dans `atlas/base/` provient des contributeurs OpenStreetMap, via OpenFreeMap et OpenMapTiles. L’extrait garde la licence ODbL et son attribution dans la carte. Les glyphes Noto Sans sont distribués sous la SIL Open Font License. [OpenStreetMap](https://www.openstreetmap.org/copyright) · [OpenFreeMap](https://openfreemap.org/) · [OpenMapTiles](https://openmaptiles.org/) · [Licence des glyphes](web/static/montreal/glyphs/OFL.txt)
 
-Les 34 couches de l’atlas comprennent des données de la Ville de Montréal et du gouvernement du Québec. Les transformations comprennent la reprojection en WGS84, la simplification, le découpage en tuiles et, pour certaines archives, l’agrégation géographique ou temporelle. Les volumes municipaux dérivent des altitudes et surfaces du CityGML 2020. Chaque fiche précise le fournisseur, la licence et la ressource d’origine. [Catalogue et attributions par jeu](DATA_SOURCES.md)
+Les 37 couches de l’atlas comprennent des données de la Ville de Montréal, du gouvernement du Québec et du gouvernement du Canada. Les transformations comprennent la reprojection en WGS84, la simplification, le découpage en tuiles et, pour certaines archives, l’agrégation géographique ou temporelle. Les volumes municipaux dérivent des altitudes et surfaces du CityGML 2020. Chaque fiche précise le fournisseur, la licence et la ressource d’origine. [Catalogue et attributions par jeu](DATA_SOURCES.md)
 
 Les observations régionales proviennent notamment d’Environnement et Changement climatique Canada et de ses partenaires, de Pêches et Océans Canada, de Ressources naturelles Canada et du Réseau de surveillance de la qualité de l’air de Montréal. Les fournisseurs conservent leurs droits sur leurs données.
 

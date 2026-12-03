@@ -66,7 +66,7 @@ setInterval(() => { const ok = runners.filter((r) => r.health.state === 'ok').le
 // ---------------------------------------------------------------- http
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.pbf': 'application/x-protobuf', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.bin': 'application/octet-stream', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
 };
 function send(req: IncomingMessage, res: ServerResponse, body: unknown, status = 200, cache = 'no-store') {
   const s = Buffer.from(JSON.stringify(body)), gz = s.length > 1200 && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''));
@@ -78,7 +78,7 @@ const DIST = join(ROOT, 'dist');
 const stats = new Map<string, Stats | null>(); const brs = new Map<string, Buffer>(); const tiles = new BodyCache(+(process.env.TILE_CACHE_MB ?? 96) * 1e6);
 const stat = (p: string) => { let x = stats.get(p); if (x === undefined) { try { x = statSync(p); if (!x.isFile()) x = null; } catch { x = null; } if (stats.size > 20000) stats.clear(); stats.set(p, x); } return x; };
 const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'permissions-policy': 'camera=(), microphone=(), geolocation=()', 'x-frame-options': 'SAMEORIGIN' };
-const CSP = "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://geo.weather.gc.ca; media-src 'self'; font-src 'self' data:; connect-src 'self' https://geo.weather.gc.ca https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
+const CSP = "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://geo.weather.gc.ca; media-src 'self'; font-src 'self' data:; connect-src 'self' blob: https://geo.weather.gc.ca https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
 /** Absolute URLs for link previews need the public address. */
 const PUBLIC_URL = (process.env.PUBLIC_URL ?? '').replace(/\/+$/, '');
 let indexHtml: Buffer | null = null;

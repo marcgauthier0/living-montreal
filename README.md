@@ -30,7 +30,13 @@ Ouvrez [Montréal vivant](http://localhost:8787). Le fond, les bâtiments et les
 
 Les compteurs du panneau indiquent les éléments disponibles dans chaque couche. Pour repérer un bâtiment, rapprochez-vous avec la molette ou le bouton **+**. Sur ordinateur, glissez pour déplacer la carte et utilisez le clic droit en glissant pour l’incliner. Cliquez sur un groupe de stations pour le déplier.
 
-Le [catalogue des 58 sources](DATA_SOURCES.md) donne les liens officiels, les licences, les dates de vérification et la couverture propre à chaque jeu. Les flux à accès limité disposent d’une fiche dans le panneau.
+Le bouton **Façades et toits en photo · Ville-Marie** ouvre un secteur du centre-ville où 91 textures municipales de 2020 habillent les surfaces 3D. La tuile VM04 contient les images JPEG et les coordonnées de chaque surface. [Source des photos et licence CC BY 4.0](https://www.donneesquebec.ca/recherche/dataset/vmtl-batiments-3d-2020-maquette-lod2-avec-textures)
+
+![Façades et toits photographiés de Ville-Marie dans la carte 3D](docs/media/ville-marie-textures.png)
+
+Dans **Réseaux et services publics**, explorez les grandes lignes électriques aériennes, les réseaux d’eau associés aux tronçons de rue et la couverture Internet par fibre, câble et DSL. Les polygones Internet décrivent les technologies déclarées dans le secteur. [Données nationales sur les services à large bande](https://open.canada.ca/data/fr/dataset/00a331db-121b-445d-b119-35dbbe3eedd9)
+
+Le [catalogue des 61 sources](DATA_SOURCES.md) donne les liens officiels, les licences, les dates de vérification et la couverture propre à chaque jeu. Les flux à accès limité disposent d’une fiche dans le panneau.
 
 ## Développement
 

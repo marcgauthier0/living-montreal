@@ -142,6 +142,7 @@ async function start(){
   });
   await scene.ready;
   scene.map.on('zoomend',()=>{for(const [id,[,entry]] of tileLayers)if(enabled.has(id))state(id,tileState(entry));});
+  ($('photo-view') as HTMLButtonElement).disabled=false;
   scene.map.on('error',e=>{if('sourceId' in e && e.sourceId==='radar')state('radar','Indisponible');else console.error(e.error);});
   setInterval(()=>{if(enabled.has('radar'))scene.radar();},360000);
   $('message').textContent='';
@@ -155,6 +156,20 @@ $('district').onchange=()=>{const b=districts.get(($('district') as HTMLSelectEl
 $('downtown').onclick=()=>{($('district') as HTMLSelectElement).value='Ville-Marie';scene?.zoomDetail(-73.5681,45.5008);};
 $('home').onclick=()=>{($('district') as HTMLSelectElement).value='';scene?.home();};
 $('tilt').onclick=()=>scene?.tilt();
+const photoButton=$('photo-view') as HTMLButtonElement;
+photoButton.onclick=async()=>{
+  const on=photoButton.getAttribute('aria-pressed')!=='true';
+  photoButton.disabled=true;
+  $('message').textContent=on?'Chargement des photos de Ville-Marie…':'';
+  try{
+    await scene.photoView(on);
+    photoButton.setAttribute('aria-pressed',String(on));
+    $('photo-credit').hidden=!on;
+    if(on){($('district') as HTMLSelectElement).value='Ville-Marie';if(innerWidth<=740)collapse(true);}
+    $('message').textContent=on?'Photos du secteur de Ville-Marie · Ville de Montréal, 2020':'';
+  }catch(e){console.error(e);$('message').textContent='Photos indisponibles. Vous pouvez réessayer.';}
+  finally{photoButton.disabled=false;}
+};
 $('close').onclick=()=>{selected='';$('detail').hidden=true;};
 function collapse(value:boolean){$('sidebar').classList.toggle('collapsed',value);$('panel-toggle').setAttribute('aria-expanded',String(!value));requestAnimationFrame(()=>scene?.map.resize());}
 collapse(innerWidth<=740);$('panel-toggle').onclick=()=>collapse(!$('sidebar').classList.contains('collapsed'));

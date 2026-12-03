@@ -4,6 +4,7 @@ import type {Feature,FeatureCollection} from 'geojson';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { BOUNDS } from '../../shared/model.ts';
+import type {PhotoBlock} from './photo-block.ts';
 
 setWorkerUrl(workerUrl);
 export type Entry = {id:string;minzoom:number;maxzoom:number;count:number;geometry:string;retrieved:string};
@@ -38,6 +39,26 @@ export class MontrealScene {
   ready:Promise<void>;
   private drawn=new Set<string>(['toits-osm']);
   private popup?:Popup;
+  private photo?:PhotoBlock;
+  private showPhoto=false;
+  private photoMask(){
+    for(const id of ['toits-osm','lod2']){
+      if(this.map.getLayer(id))this.map.setFilter(id,this.showPhoto&&this.photo?['!', ['within',this.photo.mask]]:null);
+    }
+  }
+  async photoView(on:boolean){
+    if(on && !this.photo){
+      const {loadPhotoBlock}=await import('./photo-block.ts');
+      this.photo=await loadPhotoBlock();
+      this.map.addLayer(this.photo.layer,'lieux');
+    }
+    this.showPhoto=on;
+    if(this.photo){
+      this.map.setLayoutProperty(this.photo.layer.id,'visibility',on?'visible':'none');
+      this.photoMask();
+      if(on)this.map.easeTo({center:this.photo.center,pitch:60,bearing:24,zoom:17,duration:700});
+    }
+  }
   constructor(host:HTMLElement, private selected:(f:MapGeoJSONFeature)=>void){
     this.map=new CityMap({container:host,style:basemap(),bounds:area,fitBoundsOptions:{padding:25},
       maxBounds:[[-74.22,45.23],[-73.22,45.87]],maxZoom:19,minZoom:7,attributionControl:{compact:true},maxPitch:70});
@@ -86,6 +107,7 @@ export class MontrealScene {
     if(this.map.getSource(key))return;
     this.map.addSource(key,vector(key,entry.minzoom,entry.maxzoom));
     this.geometry(key,key,entry.geometry,color,true);
+    if(key==='lod2' && this.showPhoto)this.photoMask();
   }
   geo(id:string,data:FeatureCollection,color:string,cluster=false){
     const src=this.map.getSource(id) as GeoJSONSource|undefined;

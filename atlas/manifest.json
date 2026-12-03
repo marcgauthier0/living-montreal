@@ -270,5 +270,29 @@
     "count": 29390,
     "geometry": "Polygon",
     "retrieved": "2026-12-03"
+  },
+  "electricite": {
+    "id": "lignes-transport-electrique",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 160,
+    "geometry": "LineString",
+    "retrieved": "2026-12-03"
+  },
+  "eau-voirie": {
+    "id": "resultats-plan-intervention-actifs-eau-voirie-2023",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 21666,
+    "geometry": "LineString",
+    "retrieved": "2026-12-03"
+  },
+  "internet": {
+    "id": "couverture-internet-isde",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 44,
+    "geometry": "Polygon",
+    "retrieved": "2026-12-03"
   }
 }

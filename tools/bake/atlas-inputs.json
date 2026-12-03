@@ -1,4 +1,7 @@
 {
+  "couverture-internet-isde": ["internet"],
+  "lignes-transport-electrique": ["electricite"],
+  "resultats-plan-intervention-actifs-eau-voirie-2023": ["eau-voirie"],
   "territoires": [
     "territoire",
     "NOM",

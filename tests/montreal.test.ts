@@ -23,6 +23,24 @@ describe('Montréal', () => {
     expect(inMontreal(45.552,-73.491)).toBe(false); // Longueuil
     expect(inMontreal(45.560,-73.715)).toBe(false); // Laval
   });
+  it('ships the georeferenced CityGML sample with embedded JPEGs and texture coordinates', () => {
+    const meta=JSON.parse(readFileSync('web/static/montreal/photo/secteur.json','utf8'));
+    const glb=readFileSync('web/static/montreal/photo/ville-marie.glb');
+    expect(glb.toString('ascii',0,4)).toBe('glTF');
+    expect(glb.readUInt32LE(8)).toBe(glb.length);
+    const jsonEnd=20+glb.readUInt32LE(12);
+    const model=JSON.parse(glb.toString('utf8',20,jsonEnd));
+    expect(inMontreal(meta.center[1],meta.center[0])).toBe(true);
+    expect(model.images).toHaveLength(meta.materials);
+    expect(model.images.length).toBeGreaterThan(0);
+    for(const prim of model.meshes[0].primitives){
+      expect(model.accessors[prim.attributes.TEXCOORD_0].count).toBe(model.accessors[prim.attributes.POSITION].count);
+      const tex=model.materials[prim.material].pbrMetallicRoughness.baseColorTexture.index;
+      const image=model.images[model.textures[tex].source];
+      expect(image.mimeType).toBe('image/jpeg');
+      expect(glb.readUInt16BE(jsonEnd+8+model.bufferViews[image.bufferView].byteOffset)).toBe(0xffd8);
+    }
+  });
   it.each([[45.406,-73.947],[45.5003,-73.5676],[45.657,-73.501]])('ships building tiles at %f, %f', (lat,lon) => {
     expect(inMontreal(lat,lon)).toBe(true);
     const x=Math.floor((lon+180)/360*16384);

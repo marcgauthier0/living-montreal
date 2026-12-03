@@ -1148,5 +1148,74 @@
     "rateLimit": "À vérifier auprès du fournisseur",
     "updateFrequency": "Voir la ressource et son horodatage",
     "observedLatency": null
+  },
+  {
+    "id": "lignes-transport-electrique",
+    "name": "Électricité · grandes lignes aériennes",
+    "provider": "Ville de Montréal",
+    "category": "Réseaux et services publics",
+    "docs": "https://donnees.montreal.ca/dataset/lignes-transport-electrique",
+    "endpoint": "https://donnees.montreal.ca/dataset/ac3515d6-2753-47a5-8575-35be7d127f43/resource/71a81a40-1d76-4318-b698-a4d5cd6fea30/download/lignes-transport-electrique-2020.gpkg",
+    "dataType": "GeoPackage",
+    "class": "static",
+    "limitations": "Tracé symbolique des principales lignes aériennes dans la compilation 2020. La distribution locale et les branchements sont hors du périmètre de ce jeu.",
+    "status": "baked",
+    "auth": "Catalogue public",
+    "license": "CC BY 4.0",
+    "coverage": "Territoire couvert par le relevé municipal",
+    "tested": {
+      "at": "2026-12-03",
+      "result": "160 éléments dans les tuiles locales."
+    },
+    "pricing": "Données ouvertes",
+    "rateLimit": "Archives locales",
+    "updateFrequency": "À chaque reconstruction",
+    "observedLatency": null
+  },
+  {
+    "id": "resultats-plan-intervention-actifs-eau-voirie-2023",
+    "name": "Eau potable et égouts · tronçons de rue",
+    "provider": "Ville de Montréal",
+    "category": "Réseaux et services publics",
+    "docs": "https://donnees.montreal.ca/dataset/resultats-plan-intervention-actifs-eau-voirie-2023",
+    "endpoint": "https://donnees.montreal.ca/dataset/5036e051-bd73-44ef-817e-b3893454d472/resource/c008fe4b-bd54-42fa-853c-c3aa8c3cc6f3/download/fme_donnees_pour_donneesouvertes__202403191245.geojson",
+    "dataType": "GeoJSON",
+    "class": "static",
+    "limitations": "Types de réseaux associés aux tronçons de rue du plan 2023–2027. La géométrie représente la rue. Le tracé et la profondeur des tuyaux restent inconnus.",
+    "status": "baked",
+    "auth": "Catalogue public",
+    "license": "CC BY 4.0",
+    "coverage": "Territoire couvert par le relevé municipal",
+    "tested": {
+      "at": "2026-12-03",
+      "result": "21 666 éléments dans les tuiles locales."
+    },
+    "pricing": "Données ouvertes",
+    "rateLimit": "Archives locales",
+    "updateFrequency": "À chaque reconstruction",
+    "observedLatency": null
+  },
+  {
+    "id": "couverture-internet-isde",
+    "name": "Internet · fibre, câble et DSL",
+    "provider": "Innovation, Sciences et Développement économique Canada",
+    "category": "Réseaux et services publics",
+    "docs": "https://open.canada.ca/data/fr/dataset/00a331db-121b-445d-b119-35dbbe3eedd9",
+    "endpoint": "https://ised-isde.canada.ca/app/scr/sittibc/web/api/openData/Map_Data_Shapefile.zip",
+    "dataType": "Shapefile",
+    "class": "static",
+    "limitations": "Disponibilité déclarée par technologie dans des mailles de 25 km², découpées aux limites de l’agglomération. Le fichier décrit la desserte et ne localise pas les câbles individuels.",
+    "status": "baked",
+    "auth": "Catalogue public",
+    "license": "Licence du gouvernement ouvert – Canada",
+    "coverage": "Agglomération de Montréal",
+    "tested": {
+      "at": "2026-12-03",
+      "result": "44 éléments dans les tuiles locales."
+    },
+    "pricing": "Données ouvertes",
+    "rateLimit": "Archives locales",
+    "updateFrequency": "À chaque reconstruction",
+    "observedLatency": null
   }
 ]

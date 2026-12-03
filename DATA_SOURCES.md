@@ -1,6 +1,6 @@
 # Données publiques pour Montréal
 
-58 jeux, flux et services recensés. Les liens « fiche » décrivent les droits et la couverture. Les liens « ressource » pointent vers le fichier, le service ou une requête régionale de vérification.
+61 jeux, flux et services recensés. Les liens « fiche » décrivent les droits et la couverture. Les liens « ressource » pointent vers le fichier, le service ou une requête régionale de vérification.
 
 Les observations, horaires, permis et archives ont des usages distincts. Un test HTTP HEAD vérifie la réponse du serveur. Une intégration exige ensuite de lire le contenu, vérifier ses dates et contrôler sa couverture. L’état courant des adaptateurs figure sur `/api/sources`.
 
@@ -41,7 +41,7 @@ Les observations, horaires, permis et archives ont des usages distincts. Un test
 | Source | Accès, format et licence | État et vérification | Usage montréalais |
 |---|---|---|---|
 | **Bâtiments, rues et parcs** · Contributeurs OpenStreetMap. [Fiche](https://www.openstreetmap.org/copyright) · [Ressource](https://tiles.openfreemap.org/backup_planet) | Publique · Tuiles vectorielles MVT · ODbL 1.0 | Incluse dans la maquette. 2026-12-03 · 904 tuiles de zoom 7 à 14. | Fond local OpenFreeMap. Les hauteurs de rendu OpenStreetMap peuvent être estimées. Bâtiments visibles au zoom 13. |
-| **Bâtiments 3D 2020** · Ville de Montréal. [Fiche](https://www.donneesquebec.ca/recherche/dataset/vmtl-batiments-3d-2020-maquette-lod2-avec-textures) | Publique · CityGML · CC BY 4.0 | Incluse dans la maquette. 2026-12-03 · 29 390 éléments cartographiques dans les tuiles locales. | Hauteur et empreinte dérivées des 42 tuiles CityGML 2020. Volumes simplifiés, sans textures. |
+| **Bâtiments 3D 2020** · Ville de Montréal. [Fiche](https://www.donneesquebec.ca/recherche/dataset/vmtl-batiments-3d-2020-maquette-lod2-avec-textures) | Publique · CityGML · CC BY 4.0 | Incluse dans la maquette. 2026-12-03 · 29 390 éléments cartographiques dans les tuiles locales. | Volumes simplifiés dérivés de 42 tuiles CityGML 2020. La vue photo détaillée couvre un secteur de la tuile VM04 dans Ville-Marie, avec les images JPEG et les coordonnées de texture municipales. |
 | **Limites administratives de l’agglomération** · Ville de Montréal. [Fiche](https://donnees.montreal.ca/dataset/limites-administratives-agglomeration) · [Ressource](https://donnees.montreal.ca/dataset/9797a946-9da8-41ec-8815-f6b276dec7e9/resource/e18bfd07-edc8-4ce8-8a5a-3b617662a794/download/limites-administratives-agglomeration.geojson) | Publique · GeoJSON · CC BY 4.0 | Incluse dans la maquette. 2026-12-03 · 34 éléments cartographiques dans les tuiles locales. | Limites des 19 arrondissements et des 15 villes liées. |
 
 ## Maquette et territoire
@@ -82,6 +82,14 @@ Les observations, horaires, permis et archives ont des usages distincts. Un test
 | **Horaire des navires** · Administration portuaire de Montréal. [Fiche](https://www.port-montreal.com/fr/marchandises/temps-reel/horaire-des-navires) | Documentation publique · Page publique · Réutilisation à confirmer | Réutilisation à confirmer. 2026-12-03 · Documentation officielle consultée. | Afficher les escales après autorisation. Les positions AIS nécessitent une source distincte. |
 | **Arrivées à YUL** · Aéroports de Montréal. [Fiche](https://www.admtl.com/vols/arrivees) | Documentation publique · Page publique · Réutilisation à confirmer | Réutilisation à confirmer. 2026-12-03 · Documentation officielle consultée. | Consulter les horaires et les statuts. Accès machine et redistribution à confirmer. |
 | **Positions civiles ADS-B** · OpenSky Network. [Fiche](https://opensky-network.org/about/faq) · [Ressource](https://opensky-network.org/api/states/all) | Documentation publique · REST JSON · Conditions OpenSky | Réutilisation à confirmer. 2026-12-03 · Documentation officielle consultée. | Évaluer la couverture et obtenir une licence pour un usage opérationnel continu. |
+
+## Réseaux et services publics
+
+| Source | Accès, format et licence | État et vérification | Usage montréalais |
+|---|---|---|---|
+| **Électricité · grandes lignes aériennes** · Ville de Montréal. [Fiche](https://donnees.montreal.ca/dataset/lignes-transport-electrique) · [Ressource](https://donnees.montreal.ca/dataset/ac3515d6-2753-47a5-8575-35be7d127f43/resource/71a81a40-1d76-4318-b698-a4d5cd6fea30/download/lignes-transport-electrique-2020.gpkg) | Catalogue public · GeoPackage · CC BY 4.0 | Incluse dans la maquette. 2026-12-03 · 160 éléments dans les tuiles locales. | Tracé symbolique des principales lignes aériennes dans la compilation 2020. La distribution locale et les branchements sont hors du périmètre de ce jeu. |
+| **Eau potable et égouts · tronçons de rue** · Ville de Montréal. [Fiche](https://donnees.montreal.ca/dataset/resultats-plan-intervention-actifs-eau-voirie-2023) · [Ressource](https://donnees.montreal.ca/dataset/5036e051-bd73-44ef-817e-b3893454d472/resource/c008fe4b-bd54-42fa-853c-c3aa8c3cc6f3/download/fme_donnees_pour_donneesouvertes__202403191245.geojson) | Catalogue public · GeoJSON · CC BY 4.0 | Incluse dans la maquette. 2026-12-03 · 21 666 éléments dans les tuiles locales. | Types de réseaux associés aux tronçons de rue du plan 2023–2027. La géométrie représente la rue. Le tracé et la profondeur des tuyaux restent inconnus. |
+| **Internet · fibre, câble et DSL** · Innovation, Sciences et Développement économique Canada. [Fiche](https://open.canada.ca/data/fr/dataset/00a331db-121b-445d-b119-35dbbe3eedd9) · [Ressource](https://ised-isde.canada.ca/app/scr/sittibc/web/api/openData/Map_Data_Shapefile.zip) | Catalogue public · Shapefile · Licence du gouvernement ouvert – Canada | Incluse dans la maquette. 2026-12-03 · 44 éléments dans les tuiles locales. | Disponibilité déclarée par technologie dans des mailles de 25 km², découpées aux limites de l’agglomération. Le fichier décrit la desserte et ne localise pas les câbles individuels. |
 
 ## Services municipaux
 

@@ -105,7 +105,7 @@
     "license": "CC BY 4.0",
     "class": "static",
     "status": "baked",
-    "limitations": "Hauteur et empreinte dérivées des 42 tuiles CityGML 2020. Volumes simplifiés, sans textures.",
+    "limitations": "Volumes simplifiés dérivés de 42 tuiles CityGML 2020. La vue photo détaillée couvre un secteur de la tuile VM04 dans Ville-Marie, avec les images JPEG et les coordonnées de texture municipales.",
     "tested": {
       "at": "2026-12-03",
       "result": "29 390 éléments cartographiques dans les tuiles locales."

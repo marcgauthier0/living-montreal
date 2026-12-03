@@ -12,7 +12,7 @@ import fiona
 import ijson
 import rasterio
 from pyproj import Transformer
-from shapely import force_2d, get_coordinates, to_geojson, transform
+from shapely import force_2d, get_coordinates, to_geojson, transform, union_all
 from shapely.geometry import box, mapping, shape
 
 RAW = Path(".geo/atlas/raw")
@@ -83,7 +83,7 @@ def unpack(p, suffixes):
     directory=OUT.parent/"extract"/p.name
     with zipfile.ZipFile(p) as z:
         for n in z.namelist():
-            if n.endswith("/") or not any(n.endswith(s) for s in suffixes): continue
+            if n.endswith("/") or not any(n.lower().endswith(s.lower()) for s in suffixes): continue
             dest=(directory/n).resolve()
             if not dest.is_relative_to(directory.resolve()): raise ValueError(n)
             if not dest.exists(): z.extract(n,directory)
@@ -132,7 +132,40 @@ def native(id,p):
 
 def convert(id,p,fields):
     name_key, value_key=(list(fields)+["",""])[:2]
-    if id in ("empreintes","inondations","surface","canopee"):
+    if id=="internet":
+        folder=unpack(p,["ISP_Hex_FSI."+ext for ext in ("SHP","SHX","DBF","PRJ")])
+        labels={"Fibre to the home":"fibre jusqu’au domicile","Coaxial Cable":"câble coaxial","DSL":"DSL"}
+        coverage=defaultdict(set)
+        geometry={}
+        territory=union_all([shape(r["geometry"]) for r in POLYGONS])
+        with fiona.open(folder/"ISP_Hex_FSI.SHP") as s:
+            project=Transformer.from_crs(s.crs,4326,always_xy=True)
+            bounds=Transformer.from_crs(4326,s.crs,always_xy=True).transform_bounds(*REGION.bounds)
+            for row in s.filter(bbox=bounds):
+                attrs=row.properties
+                tech=labels.get(attrs["Technology"])
+                key=attrs["HEXuid_HEX"]
+                if not tech:continue
+                coverage[key].add(tech)
+                if key not in geometry:
+                    geometry[key]=transform(shape(row.geometry),project.transform,interleaved=False).intersection(territory)
+        for key,tech in sorted(coverage.items()):
+            cell=geometry[key]
+            if cell.geom_type in ("Polygon","MultiPolygon") and cell.area>0:
+                yield feature(mapping(cell),"Couverture Internet · "+key,", ".join(sorted(tech))+" · technologies déclarées dans la maille de 25 km²")
+    elif id=="electricite":
+        with fiona.open(p,layer="carto_ser_ele_tel_aerien") as src:
+            project=Transformer.from_crs(src.crs,4326,always_xy=True)
+            for row in src:
+                geom=trimmed(mapping(transform(force_2d(shape(row.geometry)),project.transform,interleaved=False)))
+                if geom:yield feature(geom,"Ligne de transport électrique","Tracé aérien symbolique · compilation municipale 2020")
+    elif id=="eau-voirie":
+        for row in features(p):
+            props=row["properties"]
+            systems=[name for column,name in [("EP_NB_CND","eau potable"),("EU_NB_CND","eaux usées"),("EPL_NB_CND","eaux pluviales")] if (props.get(column) or 0)>0]
+            geom=trimmed(row["geometry"]) if systems else None
+            if geom:yield feature(geom,props.get("RUE"),"Réseaux associés au tronçon de rue · "+", ".join(systems)+" · plan 2023–2027")
+    elif id in ("empreintes","inondations","surface","canopee"):
         yield from native(id,p)
     elif id in ("segments","trajets2019"):
         totals=defaultdict(lambda:[0,0.])
