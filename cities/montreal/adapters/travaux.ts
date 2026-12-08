@@ -1,6 +1,7 @@
 import { csv, defineAdapter } from '../../../server/src/core/adapter.ts';
 import { inMontreal } from '../../../shared/territory.ts';
 import type { CityEvent, Entity } from '../../../shared/model.ts';
+import {permitSection} from './_street-sections.ts';
 
 const url = 'https://donnees.montreal.ca/dataset/667342f7-f667-4c3c-9837-65e81312cd8d/resource/cc41b532-f12d-40fb-9f55-eb58c9a2b12b/download/entraves-travaux-en-cours.csv';
 const impactsUrl = 'https://donnees.montreal.ca/dataset/667342f7-f667-4c3c-9837-65e81312cd8d/resource/a2bc8014-488c-495d-941b-e7ae1999d1bd/download/impacts-entraves-travaux-en-cours.csv';
@@ -11,7 +12,7 @@ const impacts:Record<string,[string,string]>={
   'Voie de stationnement obstruée':['Restriction de stationnement prévue','Scheduled parking restriction']
 };
 export default defineAdapter({
-  id: 'travaux', intervalMs: 3_600_000, stateVersion: 'permit-impacts',
+  id: 'travaux', intervalMs: 3_600_000, stateVersion: 'street-sections-v2',
   async poll(ctx) {
     const [body,impactBody] = await Promise.all([ctx.text(url),ctx.text(impactsUrl)]);
     if(!impactBody.split('\n',1)[0].includes('streetimpacttype'))throw Error('Format des impacts inconnu');
@@ -39,7 +40,8 @@ export default defineAdapter({
         basis:'scheduled',t:permit.t,start:Number(permit.props.start),end:permit.expires,expires:permit.expires,
         lat:permit.lat,lon:permit.lon,severity:kind==='Rue barrée'?2:1,title:fr+' · '+location,
         detail:'Selon le permis '+permit.props.permit+'. Les heures varient selon le jour.',
-        props:{titleEn:en+' · '+location,detailEn:'Permit '+permit.props.permit+'. Hours vary by day.'},
+        props:{titleEn:en+' · '+location,detailEn:'Permit '+permit.props.permit+'. Hours vary by day.',
+          section:permitSection(impact.name,impact.fromname,impact.toname,Number(impact.length),permit.lon,permit.lat)},
         url:'https://montreal.ca/entraves-travaux/entraves'});
     }
     ctx.setEvents(events);

@@ -8,6 +8,7 @@ import { loadAdapters, loadRegistry } from '../../../server/src/core/load.ts';
 import type { AdapterContext } from '../../../server/src/core/adapter.ts';
 import stm from '../adapters/stm.ts';
 import travaux from '../adapters/travaux.ts';
+import {permitSection} from '../adapters/_street-sections.ts';
 import {mapFeed} from '../../../server/src/core/map-feeds.ts';
 import type {SurveyIndex} from '../../../shared/photo-surveys.ts';
 import {CITY} from '../../../shared/city.ts';
@@ -19,6 +20,24 @@ import airliners from '../adapters/airliners.ts';
 import {vessels} from '../adapters/marine.ts';
 
 describe('Montréal', () => {
+  it('matches the Mousseau closure to the published block and refuses an unrelated intersection',()=>{
+    const args=['rue Mousseau','rue Sherbrooke Est'] as const;
+    const section=permitSection(...args,'rue De Forbin-Janson',162.53,-73.5311,45.6056);
+    expect(section?.coordinates[0]).toEqual([-73.529893,45.60524]);
+    expect(section?.coordinates.at(-1)).toEqual([-73.531821,45.605803]);
+    expect(permitSection(...args,'rue Sainte-Catherine Ouest',162.53,-73.5311,45.6056)).toBeUndefined();
+  });
+  it('includes locally served Terrarium PNG elevation tiles at Mount Royal',()=>{
+    const db=new Database('atlas/relief.mtiles',{readonly:true,fileMustExist:true});
+    try{
+      for(const z of [6,9,12]){
+        const x=Math.floor((-73.592+180)/360*2**z),y=Math.floor((1-Math.asinh(Math.tan(45.506*Math.PI/180))/Math.PI)/2*2**z);
+        const row=db.prepare('SELECT body FROM tiles WHERE z=? AND x=? AND y=?').get(z,x,y) as {body:Buffer};
+        expect(row.body.subarray(1,4).toString()).toBe('PNG');
+        expect(row.body.readUInt32BE(16)).toBe(256);
+      }
+    }finally{db.close();}
+  });
   it('joins each published street impact to its valid local permit',async()=>{
     const now=Date.now(),date=(offset:number)=>new Date(now+offset).toISOString();
     const permits='id,permit_permit_id,longitude,latitude,duration_start_date,duration_end_date\n'+

@@ -6,7 +6,7 @@ import type {CityEvent} from '../../../shared/model.ts';
 
 export function activityAdapter(id:MapFeedId,intervalMs:number){
   const registry=loadRegistry();
-  return defineAdapter({id,intervalMs,async poll(ctx){
+  return defineAdapter({id,intervalMs,stateVersion:'section-v1',async poll(ctx){
     const data=await mapFeed(id,registry,ctx);
     ctx.setEvents(data.features.flatMap(f=>f.properties?.activity?[f.properties.activity as CityEvent]:[]));
   }});

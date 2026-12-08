@@ -39,6 +39,7 @@ const loaded=new Set<string>(),refreshing=new Set<string>();
 const date=new Intl.DateTimeFormat(locale,{timeZone:'America/Toronto',dateStyle:'short',timeStyle:'short'});
 const time=new Intl.DateTimeFormat(locale,{timeZone:'America/Toronto',hour:'2-digit',minute:'2-digit'});
 let scene:MontrealScene,selected='';
+let selectedActivity='';
 let cityViews:CityViews|undefined, photoRequest=0;
 let followed='',lastFix=0;
 const total=(n:number)=>n.toLocaleString(locale);
@@ -53,6 +54,7 @@ const names:Record<string,string>={bixi:'Stations BIXI',stm:'Autobus STM',travau
 function title(id:string){return (english?layerNames[id]:null)??names[id]??catalog.get(id)?.name??id;}
 function text(tag:string,value:string){const el=document.createElement(tag);el.textContent=tr(value);return el;}
 function display(id:string,name:string,value:string,stamp:string){
+  selectedActivity='';scene?.clearStreet();
   const body=$('selection');body.replaceChildren(text('strong',name||title(id)),text('span',value),text('span',stamp));
   const row=catalog.get(id);
   if(row&&(row.category==='Réseaux et services publics'||groupFor(id,row.category)==='Signalisation et mobilier de rue'||id==='collisions-routieres')){
@@ -234,14 +236,20 @@ async function start(){
     closeDrawer();selected='';followed='';
     const stamp=event.start&&event.end?tr('Du '+date.format(event.start)+' au '+date.format(event.end)):date.format(event.t);
     display(event.source,String(english&&event.props.titleEn||event.title),String(english&&event.props.detailEn||event.detail||''),stamp);
+    selectedActivity=event.id;scene.selectStreet(event);
+    if(event.kind==='traffic'||event.kind==='road-closure'){
+      const note=event.props.section?(event.source==='travaux'?(english?'Street section matched to the municipal street network.':'Tronçon repéré dans la géobase municipale.'):(english?'Section published by the source.':'Tronçon publié par la source.')):(english?'Reported location only. The street limits are unknown.':'Point publié seulement. Les limites du tronçon sont inconnues.');
+      $('selection').append(text('small',note));
+    }
     const link=$('selection').querySelector('a');
     if(link&&event.url)link.href=event.url;
   });
+  live.onEvents.push(()=>{if(selectedActivity&&!live.events.has(selectedActivity))$('close').click();});
   cityViews=new CityViews(scene.map,entries['eau-voirie'],live,()=>{
     photoRequest++;
     if(facades.checked){facades.checked=false;photos?.stop();$('facade-status').textContent='';}
     if(!$('time-dock').hidden)closeTime();
-    selected='';followed='';$('detail').hidden=true;scene.clearPopup();
+    selected='';selectedActivity='';followed='';$('detail').hidden=true;scene.clearPopup();scene.clearStreet();
   },entity=>{
     followed='';selected=entity.id;inspectEntity(entity);
   });
@@ -363,6 +371,6 @@ slider.oninput=selectYear;
 sector.onchange=()=>{if(sector.value)photos?.focus(sector.value);};
 $('time-close').onclick=closeTime;
 $('photo-retry').onclick=()=>photos?.retry();
-$('close').onclick=()=>{selected='';$('detail').hidden=true;};
+$('close').onclick=()=>{selected='';selectedActivity='';scene?.clearStreet();$('detail').hidden=true;};
 updateClock();setInterval(updateClock,30000);
 start().catch(e=>{console.error(e);$('message').textContent=tr('Impossible de charger la carte. Vérifiez le serveur local et WebGL 2, puis rechargez.');});

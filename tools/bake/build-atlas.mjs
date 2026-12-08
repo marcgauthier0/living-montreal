@@ -9,6 +9,7 @@ const steps = [
   [python,'tools/bake/lod2.py'],
   [process.execPath,'--max-old-space-size=5000','tools/bake/tile-atlas.mjs'],
   [process.execPath,'tools/bake/basemap.mjs'],
+  [process.execPath,'tools/bake/surface.mjs'],
 ];
 for (const [command,...args] of steps) {
   const result=spawnSync(command,args,{stdio:'inherit'});

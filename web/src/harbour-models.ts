@@ -11,7 +11,7 @@ export class HarbourModels{
   private scene=new Scene();
   private meshes=new Map<string,Mesh>();
   private material=new MeshLambertMaterial({vertexColors:true});
-  constructor(map:CityMap){
+  constructor(private map:CityMap){
     const camera=new Camera(),sun=new DirectionalLight(0xffeed2,2);
     sun.position.set(-200,380,-240);
     this.scene.add(new AmbientLight(0xffffff,1.55),sun);
@@ -38,7 +38,8 @@ export class HarbourModels{
       if(!mesh){mesh=new Mesh(geo,this.material);mesh.frustumCulled=false;this.scene.add(mesh);this.meshes.set(item.id,mesh);}
       mesh.geometry=geo;
       const coord=MercatorCoordinate.fromLngLat([item.lon,item.lat]);
-      mesh.position.set((coord.x-origin.x)/unit,.35,(coord.y-origin.y)/unit);
+      const ground=this.map.queryTerrainElevation([item.lon,item.lat])??0;
+      mesh.position.set((coord.x-origin.x)/unit,ground+.35,(coord.y-origin.y)/unit);
       mesh.rotation.y=-item.heading*Math.PI/180;
       const metres=item.length&&item.length>=5&&item.length<=420?item.length:template.len;
       mesh.scale.setScalar(metres/template.len);keep.add(item.id);

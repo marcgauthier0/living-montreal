@@ -3,7 +3,8 @@ import {streetSign} from './street-signs.ts';
 import {materials} from './harbour-light.ts';
 import { Map as CityMap, NavigationControl, ScaleControl, setWorkerUrl, Popup } from 'maplibre-gl';
 import type { FilterSpecification, LayerSpecification, MapGeoJSONFeature, GeoJSONSource, RasterTileSource, StyleSpecification } from 'maplibre-gl';
-import type {Feature,FeatureCollection} from 'geojson';
+import type {Feature,FeatureCollection,LineString,MultiLineString} from 'geojson';
+import type {CityEvent} from '../../shared/model.ts';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { BOUNDS } from '../../shared/model.ts';
@@ -15,6 +16,8 @@ const area:[number,number,number,number]=[BOUNDS.west,BOUNDS.south,BOUNDS.east,B
 const font=['Noto Sans Regular'];
 const base='osm';
 const palette=materials.day;
+const dem={type:'raster-dem' as const,tiles:[location.origin+'/atlas/relief/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium' as const,
+  minzoom:6,maxzoom:12,bounds:[-74.22,45.23,-73.22,45.87] as [number,number,number,number]};
 const vector=(key:string,minzoom:number,maxzoom:number)=>({
   type:'vector' as const, tiles:[location.origin+'/atlas/'+key+'/{z}/{x}/{y}.pbf'],minzoom,maxzoom,bounds:area
 });
@@ -24,6 +27,7 @@ function basemap(): StyleSpecification {
     {id:'forest',source:base,'source-layer':'landcover',type:'fill',filter:['in','class','wood','grass'],paint:{'fill-color':palette.park,'fill-opacity':.65}},
     {id:'greens',source:base,'source-layer':'park',type:'fill',paint:{'fill-color':palette.park}},
     {id:'institution',source:base,'source-layer':'landuse',type:'fill',filter:['in','class','school','hospital','university','industrial'],paint:{'fill-color':palette.institution,'fill-opacity':.6}},
+    {id:'terrain-shading',type:'hillshade',source:'slopes',paint:{'hillshade-exaggeration':.32,'hillshade-shadow-color':'#344239','hillshade-highlight-color':'#fff3d8','hillshade-accent-color':'#717864','hillshade-illumination-anchor':'map'}},
     {id:'water',source:base,'source-layer':'water',type:'fill',paint:{'fill-color':palette.water}},
     {id:'waterways',source:base,'source-layer':'waterway',type:'line',paint:{'line-color':palette.water,'line-width':1.7}},
     {id:'roads',source:base,'source-layer':'transportation',type:'line',filter:['!in','class','rail','ferry','transit','aerialway'],paint:{'line-color':palette.road,'line-width':['interpolate',['linear'],['zoom'],8,.25,13,1.5,16,7]}},
@@ -35,7 +39,9 @@ function basemap(): StyleSpecification {
     {id:'rues-label',filter:['!=','class','ferry'],source:base,'source-layer':'transportation_name',type:'symbol',minzoom:13,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:fr'],['get','name']],'text-font':font,'text-size':10.5,'text-max-angle':32},paint:{'text-color':'#e7e4dd','text-halo-color':'#2c383a','text-halo-width':1.05}},
     {id:'lieux',source:base,'source-layer':'place',type:'symbol',layout:{'text-field':['coalesce',['get','name:fr'],['get','name']],'text-font':font,'text-size':['interpolate',['linear'],['zoom'],8,11,13,15],'symbol-sort-key':['coalesce',['get','rank'],12]},paint:{'text-color':'#f7f0e5','text-halo-color':'#2c383a','text-halo-width':1.3}},
   ];
-  return {version:8,glyphs:location.origin+'/glyphs/{fontstack}/{range}.pbf',sources:{osm:{...vector(base,7,14),attribution:'<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},layers};
+  return {version:8,glyphs:location.origin+'/glyphs/{fontstack}/{range}.pbf',sources:{
+    elevation:{...dem,attribution:'<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles · Mapzen and contributors</a>'},slopes:dem,
+    osm:{...vector(base,7,14),attribution:'<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},layers};
 }
 export class MontrealScene {
   map: CityMap;
@@ -44,6 +50,31 @@ export class MontrealScene {
   private popup?:Popup;
   viewLayers?:()=>string[]|undefined;
   clearPopup(){this.popup?.remove();}
+  clearStreet(){(this.map.getSource('selected-street') as GeoJSONSource|undefined)?.setData(collection([]));}
+  selectStreet(event:CityEvent){
+    this.clearPopup();this.clearStreet();
+    const section=event.props.section as LineString|MultiLineString|undefined;
+    const isRoad=event.kind==='road-closure'||event.kind==='traffic';
+    if(!isRoad||!section&&event.lon==null)return;
+    if(!this.map.getSource('selected-street')){
+      this.map.addSource('selected-street',{type:'geojson',data:collection([])});
+      for(const [id,color,width] of [['outline','#fff3df',9],['line','#db282d',5]] as const){
+        this.map.addLayer({id:'selected-street-'+id,source:'selected-street',type:'line',filter:['==',['geometry-type'],'LineString'],
+          layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':width,'line-opacity':.98}});
+      }
+      this.map.addLayer({id:'selected-street-point',source:'selected-street',type:'circle',filter:['==',['geometry-type'],'Point'],
+        paint:{'circle-radius':7,'circle-color':'#db282d','circle-stroke-color':'#fff3df','circle-stroke-width':2}});
+    }
+    const data=this.map.getSource('selected-street') as GeoJSONSource;
+    data.setData({type:'Feature',properties:{},geometry:section??{type:'Point',coordinates:[event.lon!,event.lat!]}});
+    if(section){
+      const points=section.type==='LineString'?section.coordinates:section.coordinates.flat();
+      const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+      const mobile=this.map.getContainer().clientWidth<761;
+      this.map.fitBounds([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],{
+        padding:{top:85,bottom:mobile?Math.min(245,this.map.getContainer().clientHeight*.32):65,left:35,right:mobile?35:Math.min(350,this.map.getContainer().clientWidth*.32)},maxZoom:17,pitch:35,duration:650});
+    }
+  }
   private photos?:PhotoSurveys;
   async surveys(report:(s:SurveyState)=>void){
     if(!this.photos){

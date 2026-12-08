@@ -26,6 +26,9 @@ function localCoordinate(coords:Position|Position[]|Position[][]|Position[][][])
   for(const part of coords as Position[]){const found=localCoordinate(part);if(found)return found;}
 }
 function withActivity(f:Feature,event:CityEvent){
+  if((event.kind==='road-closure'||event.kind==='traffic')&&(f.geometry.type==='LineString'||f.geometry.type==='MultiLineString')){
+    event.props.section=f.geometry;
+  }
   f.properties={...f.properties,activity:event};
   return f;
 }

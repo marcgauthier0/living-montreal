@@ -30,6 +30,10 @@ Open the [English map](http://localhost:8787/?lang=en) or the [French map](http:
 
 **City activity** lists scheduled street closures and lane restrictions, Québec 511 roadworks, municipal notices, regional weather alerts and recent air-quality readings alongside BIXI and marine observations. Select an entry to see its source and location when available.
 
+Selecting a road closure highlights its published alignment in red. For city permits, the app matches the named street and both cross streets to the municipal Géobase and checks the published length. An unresolved closure has a point marker.
+
+The 3D surface uses locally bundled Terrarium elevations at their actual scale, municipal tree locations, illustrative crowns and building materials, and shadows estimated from building heights and sunlight. The historical photo views retain their original level reference. [Terrain Tiles and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) · [Montréal public trees](https://donnees.montreal.ca/dataset/arbres) · [Municipal street network](https://donnees.montreal.ca/dataset/geobase)
+
 Choose **Find a vessel** to visit a commercial vessel. Open Waters supplies AIS positions once a minute. Reports expire after ten minutes, and a ship tied up at the quay can stay in the same spot. The ARTM ferry layer shows both directions of six seasonal routes and nine dock records for 2026. The Old Port camera also shows the latest available water level at Pier No. 1. [Open Waters AIS](https://openwaters.io/ais/) · [ARTM ferry network](https://donnees.artm.quebec/catalogue/dataset/reseaux-de-transport-en-commun-artm)
 
 In **Living**, the light follows the sun over Montréal. Try **Dusk**, **Night** or the snow preview under the camera controls. At street scale you can turn on photographed 2020 façades within the city survey footprint. Movement filters include recent observed tracks and optional simulated street traffic. [Comparison with Living Boston](docs/living-boston-montreal.md)

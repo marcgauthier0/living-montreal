@@ -62,6 +62,8 @@ export class PhotoSurveys{
   setYear(year:number){
     if(!this.index.years.includes(year))return;
     this.active=true;this.current=year;this.failed.clear();
+    this.map.getContainer().dataset.survey='active';
+    if(this.map.getTerrain())this.map.setTerrain(null);
     const packs=this.index.packs.filter(p=>p.year===year);
     this.candidates=packs.flatMap(pack=>pack.chunks.map((chunk,index)=>({key:pack.key+'/'+index,pack,chunk,index})));
     (this.map.getSource('survey-coverage') as GeoJSONSource).setData({type:'FeatureCollection',
@@ -78,6 +80,7 @@ export class PhotoSurveys{
     this.map.easeTo({center:[best.chunk[0],best.chunk[1]],zoom:16.8,pitch:52,bearing:18,duration:650});
   }
   stop(){
+    delete this.map.getContainer().dataset.survey;
     this.active=false;this.wanted.clear();this.failed.clear();
     for(const controller of this.pending.values())controller.abort();
     for(const model of this.loaded.values())dispose(model.scene);

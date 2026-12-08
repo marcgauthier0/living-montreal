@@ -1,5 +1,6 @@
 import type {ExpressionSpecification,Map as CityMap} from 'maplibre-gl';
 import {sunMoon} from '../../shared/sun-moon.ts';
+import {buildingShadows} from './building-shadows.ts';
 
 type Light='day'|'dusk'|'night';
 export const materials={
@@ -32,14 +33,45 @@ export class HarbourLight{
   private condition='';
   private conditionTime=0;
   private lighting='auto';
+  private shadows:ReturnType<typeof buildingShadows>;
   private reduced=matchMedia('(prefers-reduced-motion: reduce)');
   private flakes=document.createElement('div');
   private fields=[['paper','background-color'],['roads','line-color'],['arteries','line-color'],['greens','fill-color'],['forest','fill-color'],['water','fill-color'],['waterways','line-color'],['institution','fill-color'],['toits-osm','fill-extrusion-color']] as const;
   constructor(private map:CityMap){
+    this.shadows=buildingShadows(map);
+    void import('./street-trees.ts').then(({addStreetTrees})=>{if(map.getLayer('roads'))addStreetTrees(map);});
     map.addImage('river-wave',this.frames[0]);
     map.addLayer({id:'river-ripples',source:'osm','source-layer':'water',type:'fill',minzoom:11,layout:{visibility:'none'},paint:{'fill-pattern':'river-wave','fill-opacity':.72}},'waterways');
     this.flakes.setAttribute('data-light','day');
     for(const key of ['day','dusk','night'] as const){
+      for(const roof of ['gravel','metal'] as const){
+        map.addImage('roof-'+roof+'-'+key,image(64,g=>{
+          g.fillStyle=roof==='metal'?materials[key].roof:key==='night'?'#45474a':key==='dusk'?'#776e68':'#968a7e';g.fillRect(0,0,64,64);
+          let n=107;
+          for(let i=0;i<430;i++){
+            n=n*16807%2147483647;const x=n%64,y=Math.floor(n/64)%64;
+            g.fillStyle=i%2?'#ffffff1a':'#18212a25';g.fillRect(x,y,1,1);
+          }
+          if(roof==='metal')for(let x=0;x<64;x+=8){g.fillStyle='#e4e7e42a';g.fillRect(x,0,1,64);g.fillStyle='#32393735';g.fillRect(x+1,0,1,64);}
+        }));
+      }
+      for(const style of ['brick','glass'] as const){
+        map.addImage(style+'-'+key,image(64,g=>{
+          const night=key==='night',brick=style==='brick';
+          g.fillStyle=brick?(night?'#514247':'#a57d69'):(night?'#34444f':'#84999d');g.fillRect(0,0,64,64);
+          g.fillStyle=brick?(night?'#625151':'#b89c88'):'#697e83';
+          for(let y=0;y<64;y+=4){
+            g.fillRect(0,y,64,1);
+            if(brick)for(let x=(y%8?4:0);x<64;x+=8)g.fillRect(x,y,1,4);
+          }
+          for(let y=2;y<64;y+=brick?16:8)for(let x=2;x<64;x+=brick?16:8){
+            const lit=night&&(x*17+y*13)%7<2;
+            g.fillStyle=lit?'#efd295':brick?(night?'#353b43':'#565f66'):(night?'#46505b':'#afbec1');
+            g.fillRect(x,y,brick?7:5,brick?9:5);
+            if(brick){g.fillStyle=night?'#685955':'#c5b3a2';g.fillRect(x-1,y+9,9,2);}
+          }
+        }));
+      }
       map.addImage('facade-'+key,image(64,g=>{
         const m=materials[key];g.fillStyle=m.stone;g.fillRect(0,0,64,64);
         let n=121;
@@ -67,21 +99,33 @@ export class HarbourLight{
   }
   private apply(){
     const enabled=this.enabled();
-    const alt=sunMoon(Date.now(),45.51,-73.55).sun.alt;
+    const sun=sunMoon(Date.now(),45.51,-73.55).sun,alt=sun.alt;
     const light:Light=this.lighting==='day'||this.lighting==='night'||this.lighting==='dusk'?this.lighting:alt< -6?'night':alt<5?'dusk':'day';
     const snow=this.season==='snow'||(!this.season&&Date.now()-this.conditionTime<3*3600000&&/neige|flocon|snow/i.test(this.condition));
     const roofs=enabled&&this.map.getLayoutProperty('toits-osm','visibility')!=='none';
-    const state=[enabled,light,snow,roofs,this.season].join('/');
+    const azimuth=this.lighting==='auto'?sun.az:light==='dusk'?262:145;
+    const altitude=this.lighting==='auto'?alt:light==='dusk'?12:50;
+    const survey=!!this.map.getContainer().dataset.survey;
+    const terrain=enabled&&!survey;
+    if(terrain!==!!this.map.getTerrain())this.map.setTerrain(terrain?{source:'elevation',exaggeration:1}:null);
+    const state=[enabled,light,snow,roofs,this.season,survey,Math.round(azimuth/3),Math.round(altitude/3)].join('/');
     if(state===this.last)return;this.last=state;
     const m=materials[light];
     this.map.getContainer().dataset.light=enabled?light:'atlas';
-    if(enabled)this.map.setLight({anchor:'map',color:light==='night'?'#aab6ce':light==='dusk'?'#f3e1d3':'#fff4e5',intensity:light==='night'?.18:.4,position:[1.4,light==='dusk'?262:light==='night'?125:sunMoon(Date.now(),45.51,-73.55).sun.az,light==='dusk'?74:54]});
+    this.map.getContainer().dataset.season=this.season;
+    this.map.setLayoutProperty('terrain-shading','visibility',terrain?'visible':'none');
+    this.map.setPaintProperty('terrain-shading','hillshade-illumination-direction',azimuth);
+    this.shadows(terrain&&roofs&&light!=='night'&&altitude>0,azimuth,altitude);
+    if(enabled)this.map.setLight({anchor:'map',color:light==='night'?'#aab6ce':light==='dusk'?'#f3e1d3':'#fff4e5',intensity:light==='night'?.18:.49,position:[1.4,azimuth,Math.max(10,Math.min(80,90-altitude))]});
     this.flakes.hidden=!enabled||!snow;
     this.map.setLayoutProperty('river-ripples','visibility',enabled?'visible':'none');
     this.map.setLayoutProperty('buildings-roof','visibility',roofs?'visible':'none');
-    this.map.setPaintProperty('toits-osm','fill-extrusion-pattern',enabled?'facade-'+light:undefined);
+    this.map.setPaintProperty('toits-osm','fill-extrusion-pattern',enabled?['step',['coalesce',['get','render_height'],8],
+      'brick-'+light,15,'facade-'+light,43,'glass-'+light]:undefined);
     this.map.setPaintProperty('buildings-roof','fill-extrusion-color',snow?'#ebeef0':
       ['interpolate',['linear'],['coalesce',['get','render_height'],8],4,m.roof,85,m.stone,180,m.roof]);
+    this.map.setPaintProperty('buildings-roof','fill-extrusion-pattern',snow||!enabled?undefined:
+      ['step',['coalesce',['get','render_height'],8],'roof-gravel-'+light,20,'roof-metal-'+light]);
     const seasonal:Record<string,string[]>={
       spring:['#eef1df','#bbd79f'],summer:['#e9e6cc','#97b07e'],autumn:['#ead8c2','#c49c68'],
       rain:['#acb8b5','#819986'],fog:['#dfe4df','#c4d0c5']
