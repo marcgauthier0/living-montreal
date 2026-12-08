@@ -9,15 +9,58 @@ import type { AdapterContext } from '../../../server/src/core/adapter.ts';
 import stm from '../adapters/stm.ts';
 import type {SurveyIndex} from '../../../shared/photo-surveys.ts';
 import {CITY} from '../../../shared/city.ts';
+import type {FeatureCollection} from 'geojson';
+import enNames from '../../../web/src/layer-names.en.json';
+import enNotes from '../../../web/src/layer-notes.en.json';
+import {MetroClock,type Schedule} from '../../../web/src/metro-clock.ts';
+import airliners from '../adapters/airliners.ts';
 
 describe('Montréal', () => {
   it('credits the local city and keeps the published source counts in sync',()=>{
-    const records=loadRegistry(),readme=readFileSync('README.md','utf8');
+    const records=loadRegistry(),readme=readFileSync('README.fr.md','utf8');
+    const english=readFileSync('README.md','utf8');
     expect(CITY.id).toBe('montreal');
     expect(CITY.credit).toBe(true);
     expect(readme).toContain(CITY.description);
+    expect(english).toContain(`${records.length} catalogued sources`);
+    expect(english).toContain(`${records.filter(r=>['baked','integrated','on-demand'].includes(r.status)).length} integrated or available on demand`);
+    expect(english).toContain('[Français](README.fr.md)');
     expect(readme).toContain(`${records.length} sources recensées`);
     expect(readme).toContain(`${records.filter(r=>['baked','integrated','on-demand'].includes(r.status)).length} intégrées ou disponibles sur demande`);
+  });
+  it('includes English names and coverage notes for every source',()=>{
+    const ids=loadRegistry().map(r=>r.id).sort();
+    expect(Object.keys(enNames).sort()).toEqual(ids);
+    expect(Object.keys(enNotes).sort()).toEqual(ids);
+  });
+  it('moves scheduled trains on the published calendar and stops after the last service',()=>{
+    const schedule:Schedule={tracks:{s:{route:'1',points:[[-73.6,45.5],[-73.5,45.5]]}},
+      patterns:[['s',0,10,0,110,120,1]],days:{'20261208':['weekday']},runs:{weekday:[[90000,0]]}};
+    const clock=new MetroClock(schedule);
+    const departure=Date.parse('2026-12-09T01:00:00-05:00');
+    expect(clock.positions(departure+5000)[0].coordinates[0]).toBeCloseTo(-73.6);
+    expect(clock.positions(departure+60000)[0].coordinates[0]).toBeCloseTo(-73.55);
+    expect(clock.positions(departure+121000)).toHaveLength(0);
+    expect(clock.positions(departure+86400000)).toHaveLength(0);
+  });
+  it('publishes only recent commercial flight observations',async()=>{
+    const now=Date.now(),fix={lat:45.51,lon:-73.63,seen_pos:2};
+    const setEntities=vi.fn();
+    await airliners.poll({json:async()=>({now,ac:[{...fix,flight:'ACA123'},{...fix,flight:'CXXXX'},{...fix,flight:'ACA456',seen_pos:90}]}),setEntities} as unknown as AdapterContext);
+    expect(setEntities.mock.calls[0][0]).toMatchObject([{id:'airliners:ACA123',basis:'observed',t:now-2000}]);
+  });
+  it('keeps scheduled metro routes, planned stations and covered waterways distinct',()=>{
+    const read=(name:string):FeatureCollection=>JSON.parse(readFileSync('cities/montreal/static/views/'+name+'.geojson','utf8'));
+    const metro=read('metro'), routes=metro.features.filter(f=>f.geometry.type==='LineString');
+    expect([...new Set(routes.map(f=>f.properties?.route))].sort()).toEqual(['1','2','4','5']);
+    const stations=metro.features.filter(f=>f.geometry.type==='Point');
+    expect(stations).toHaveLength(68);
+    expect(stations.find(f=>f.properties?.name.includes('BERRI'))?.properties?.routes).toBe('1 / 2 / 4');
+    expect(read('planned').features).toHaveLength(5);
+    for(const f of read('hydro').features){
+      expect(f.geometry.type).toBe('LineString');
+      expect(f.properties?.osm).toBeGreaterThan(0);
+    }
   });
   it('ships utility tiles with attributed sources and distinct technology filters',()=>{
     const catalog=new Map(loadRegistry().map(r=>[r.id,r]));
@@ -51,7 +94,7 @@ describe('Montréal', () => {
   });
   it('limits the live sources to the published Montréal adapters', async () => {
     const adapters = await loadAdapters();
-    expect(adapters.map(a => a.id).sort()).toEqual(['bixi', 'meteo', 'stm', 'travaux']);
+    expect(adapters.map(a => a.id).sort()).toEqual(['airliners','bixi', 'meteo', 'stm', 'travaux']);
     expect(loadRegistry().map(r => r.id)).toContain('jetee');
   });
   it('includes all boroughs and linked cities in the layer catalogue and navigation', () => {

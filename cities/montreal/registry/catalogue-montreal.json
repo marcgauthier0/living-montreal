@@ -1493,5 +1493,74 @@
     "rateLimit": "Archives locales",
     "updateFrequency": "À chaque reconstruction",
     "observedLatency": null
+  },
+  {
+    "dataType": "GeoJSON",
+    "status": "baked",
+    "auth": "Catalogue public",
+    "pricing": "Données ouvertes",
+    "rateLimit": "Archives locales",
+    "updateFrequency": "À chaque reconstruction",
+    "observedLatency": null,
+    "id": "metro-stm",
+    "name": "Métro · parcours et stations",
+    "provider": "Société de transport de Montréal",
+    "category": "Transport collectif",
+    "docs": "https://donnees.artm.quebec/catalogue/dataset/stm-horaires-planifies-et-trajets-des-bus-et-du-metro",
+    "endpoint": "https://www.stm.info/sites/default/files/gtfs/gtfs_stm.zip",
+    "license": "CC BY 4.0",
+    "coverage": "Montréal, Laval et Longueuil",
+    "limitations": "Parcours de service planifiés. La position des trains et la profondeur des tunnels restent inconnues.",
+    "tested": {
+      "at": "2026-12-08",
+      "result": "4 lignes, 11 variantes de parcours et 68 stations dans l’horaire du 24 août 2026 au 3 janvier 2027."
+    },
+    "class": "scheduled"
+  },
+  {
+    "dataType": "GeoJSON",
+    "status": "baked",
+    "auth": "Catalogue public",
+    "pricing": "Données ouvertes",
+    "rateLimit": "Archives locales",
+    "updateFrequency": "À chaque reconstruction",
+    "observedLatency": null,
+    "id": "hydro-osm",
+    "name": "Drainage · ouvrages souterrains cartographiés",
+    "provider": "Contributeurs OpenStreetMap",
+    "category": "Réseaux et services publics",
+    "docs": "https://www.openstreetmap.org/copyright",
+    "endpoint": "https://download.bbbike.org/osm/bbbike/Montreal/Montreal.osm.pbf",
+    "license": "ODbL 1.0",
+    "coverage": "Agglomération de Montréal",
+    "limitations": "Couverture contributive partielle. Profondeur inconnue.",
+    "tested": {
+      "at": "2026-12-08",
+      "result": "55 tronçons de drains ou ponceaux et 165 de cours d’eau couverts. Aucun axe de conduite d’aqueduc ou d’égout sanitaire identifié dans cet extrait."
+    },
+    "class": "static"
+  },
+  {
+    "dataType": "GeoJSON",
+    "status": "baked",
+    "auth": "Catalogue public",
+    "pricing": "Données ouvertes",
+    "rateLimit": "Archives locales",
+    "updateFrequency": "À chaque reconstruction",
+    "observedLatency": null,
+    "id": "projet-ligne-bleue",
+    "name": "Prolongement de la ligne bleue",
+    "provider": "Société de transport de Montréal",
+    "category": "Transport collectif",
+    "docs": "https://www.stm.info/salle-de-presse/communiques-et-nouvelles/les-femmes-et-les-communautes-seront-honorees-sur-le-futur-troncon-de-la-ligne-bleue",
+    "endpoint": null,
+    "license": "Faits du communiqué STM · repères géographiques du projet",
+    "coverage": "Est de Montréal",
+    "limitations": "Secteurs approximatifs des cinq futures stations annoncées par la STM.",
+    "tested": {
+      "at": "2026-12-08",
+      "result": "Cinq repères de secteur vérifiés contre les lieux annoncés."
+    },
+    "class": "scheduled"
   }
 ]

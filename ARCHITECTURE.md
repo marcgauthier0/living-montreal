@@ -46,3 +46,9 @@ python tools/bake/survey-index.py .geo/photo-atlas/raw
 Le convertisseur conserve les associations entre images et coordonnées UV, triangule les surfaces et redimensionne les images pour le navigateur. Certaines faces des fichiers sources contiennent des coordonnées de texture indéfinies et sont ignorées. Les modèles sont regroupés en cellules de 160 m et découpés en fragments. Les fichiers .pack locaux se trouvent dans `.geo/photo-atlas/packs/`. L’index vérifie chaque GLB et consigne les empreintes SHA-256 des fragments et des archives. Le mainteneur peut publier les fichiers dans la version GitHub préparée à cet effet avec `node tools/bake/survey-upload.mjs`.
 
 [Relevés municipaux et droits de réutilisation](DATA_LICENSES.md)
+
+## Reconstruction des vues souterraines
+
+Depuis la racine, lancez `python cities/montreal/bake/city_views.py gtfs_stm.zip Montreal.osm.pbf territoires.geojson` dans un environnement Python avec `osmium` et `shapely`. Les entrées sont le [GTFS de la STM](https://www.stm.info/sites/default/files/gtfs/gtfs_stm.zip), l’[extrait OpenStreetMap de Montréal](https://download.bbbike.org/osm/bbbike/Montreal/) et les [limites administratives](https://donnees.montreal.ca/dataset/polygones-arrondissements). Le programme écrit les deux GeoJSON servis localement dans `cities/montreal/static/views/`. Les axes de rue municipaux proviennent séparément de l’atlas `eau-voirie`.
+
+Le métro animé utilise les arrêts, les variantes de parcours, les calendriers et les exceptions du GTFS. Pour renouveler le métro et son horaire, exécutez `python cities/montreal/bake/city_views.py gtfs_stm.zip` (bibliothèque standard), puis `npm run build` et redémarrez le serveur.

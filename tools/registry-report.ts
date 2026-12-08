@@ -18,8 +18,16 @@ for (const category of [...new Set(records.map(r => r.category))].sort((a,b) => 
   lines.push('');
 }
 writeFileSync(join(ROOT, 'cities/montreal/DATA_SOURCES.md'), lines.join('\n'));
-const readme=join(ROOT,'README.md');
+const names=JSON.parse(readFileSync(join(ROOT,'web/src/layer-names.en.json'),'utf8'));
+const notes=JSON.parse(readFileSync(join(ROOT,'web/src/layer-notes.en.json'),'utf8'));
+const catalogue=['# Montréal open data sources','','[Français](DATA_SOURCES.md)','','| Source | Publisher | Integration | Licence | Coverage and limitations |','|---|---|---|---|---|'];
+for(const r of records)catalogue.push(`| [${names[r.id]??r.name}](${r.docs}) | ${r.provider} | ${r.status} | ${r.license} | ${notes[r.id]??r.limitations} |`);
+writeFileSync(join(ROOT,'cities/montreal/DATA_SOURCES.en.md'),catalogue.join('\n')+'\n');
 const included=records.filter(r=>['baked','on-demand','integrated'].includes(r.status)).length;
 const summary=`**${records.length} sources recensées**, dont **${included} intégrées ou disponibles sur demande**. Le [catalogue de Montréal](cities/montreal/DATA_SOURCES.md) précise le fournisseur, les droits et la couverture de chaque source.`;
-writeFileSync(readme,readFileSync(readme,'utf8').replace(/(<!-- sources:start -->)[\s\S]*?(<!-- sources:end -->)/,`$1\n${summary}\n$2`));
+const en=`**${records.length} catalogued sources**, including **${included} integrated or available on demand**. The [source catalogue](cities/montreal/DATA_SOURCES.en.md) lists the publisher, licence and coverage of each dataset.`;
+for(const [name,description] of [['README.md',en],['README.fr.md',summary]]){
+  const path=join(ROOT,name);
+  writeFileSync(path,readFileSync(path,'utf8').replace(/(<!-- sources:start -->)[\s\S]*?(<!-- sources:end -->)/,`$1\n${description}\n$2`));
+}
 console.log(records.length + ' entrées dans le catalogue montréalais');

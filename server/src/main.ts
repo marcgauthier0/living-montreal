@@ -66,6 +66,7 @@ setInterval(() => { const ok = runners.filter((r) => r.health.state === 'ok').le
 
 // ---------------------------------------------------------------- http
 const MIME: Record<string, string> = {
+  '.geojson': 'application/geo+json',
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.pbf': 'application/x-protobuf', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
 };

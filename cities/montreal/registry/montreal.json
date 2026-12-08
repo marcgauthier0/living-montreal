@@ -248,5 +248,29 @@
       "at": "2026-12-03",
       "result": "34 éléments cartographiques dans les tuiles locales."
     }
+  },
+  {
+    "id": "airliners",
+    "name": "Vols commerciaux · positions ADS-B",
+    "provider": "adsb.lol",
+    "category": "Port et aviation",
+    "docs": "https://www.adsb.lol/docs/open-data/api/",
+    "endpoint": "https://api.adsb.lol/v2/lat/45.53/lon/-73.68/dist/18",
+    "dataType": "JSON ADS-B",
+    "coverage": "Rayon de 18 milles marins autour de Montréal",
+    "auth": "Accès public",
+    "pricing": "Gratuit dans le quota",
+    "rateLimit": "500 appels par jour et par IP sans clé",
+    "updateFrequency": "Toutes les 210 secondes par serveur",
+    "observedLatency": null,
+    "license": "ODbL 1.0",
+    "status": "integrated",
+    "adapter": "airliners",
+    "tested": {
+      "at": "2026-12-08",
+      "result": "Réponse régionale horodatée avec vols commerciaux observés."
+    },
+    "limitations": "Sélection d’indicatifs de compagnies aériennes. Les observations expirent après quatre minutes. La couverture varie.",
+    "class": "near-real-time"
   }
 ]

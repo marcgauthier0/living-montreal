@@ -1,3 +1,4 @@
+import {english,tr} from './language.ts';
 import { Map as CityMap, NavigationControl, ScaleControl, setWorkerUrl, Popup } from 'maplibre-gl';
 import type { FilterSpecification, LayerSpecification, MapGeoJSONFeature, GeoJSONSource, RasterTileSource, StyleSpecification } from 'maplibre-gl';
 import type {Feature,FeatureCollection} from 'geojson';
@@ -39,6 +40,8 @@ export class MontrealScene {
   ready:Promise<void>;
   private drawn=new Set<string>(['toits-osm']);
   private popup?:Popup;
+  viewLayers?:()=>string[]|undefined;
+  clearPopup(){this.popup?.remove();}
   private photos?:PhotoSurveys;
   async surveys(report:(s:SurveyState)=>void){
     if(!this.photos){
@@ -50,13 +53,16 @@ export class MontrealScene {
   }
   constructor(host:HTMLElement, private selected:(f:MapGeoJSONFeature)=>void){
     this.map=new CityMap({container:host,style:basemap(),bounds:area,fitBoundsOptions:{padding:25},
-      maxBounds:[[-74.22,45.23],[-73.22,45.87]],maxZoom:19,minZoom:7,attributionControl:{compact:true},maxPitch:70});
+      maxBounds:[[-74.22,45.23],[-73.22,45.87]],locale:english?undefined:{'NavigationControl.ZoomIn':'Zoom avant','NavigationControl.ZoomOut':'Zoom arrière','NavigationControl.ResetBearing':'Orienter vers le nord'},maxZoom:19,minZoom:7,attributionControl:{compact:true},maxPitch:70});
     this.ready=new Promise(resolve=>this.map.once('load',()=>resolve()));
     this.map.addControl(new NavigationControl({visualizePitch:true}),'top-right');
     this.map.addControl(new ScaleControl({unit:'metric'}),'bottom-left');
     this.map.on('click',e=>{
-      const available=[...this.drawn].filter(id=>this.map.getLayer(id));
-      const hits=this.map.queryRenderedFeatures(e.point,{layers:available});
+      const view=this.viewLayers?.();
+      const baseHits=[...this.drawn].filter(id=>this.map.getLayer(id));
+      const available=view?.includes('living-motion')?[...view,...baseHits]:view??baseHits;
+      const {x,y}=e.point;
+      const hits=this.map.queryRenderedFeatures(view?[[x-4,y-4],[x+4,y+4]]:e.point,{layers:available});
       const f=hits.find(item=>item.source!=='territoire')??hits[0];
       if(f){
         const source=this.map.getSource(f.source);
@@ -66,7 +72,7 @@ export class MontrealScene {
         selected(f);
         this.popup?.remove();
         const title=document.createElement('strong');
-        title.textContent=String(f.properties.name||(f.source==='osm'?'Bâtiment OpenStreetMap':'Élément cartographique'));
+        title.textContent=tr(String(f.properties.name||(f.source==='osm'?'Bâtiment OpenStreetMap':'Élément cartographique')));
         this.popup=new Popup({closeButton:false,maxWidth:'280px'}).setLngLat(e.lngLat).setDOMContent(title).addTo(this.map);
       }
     });

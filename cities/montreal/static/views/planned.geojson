@@ -1,0 +1,72 @@
+{
+  "type": "FeatureCollection",
+  "source": "https://www.stm.info/salle-de-presse/communiques-et-nouvelles/les-femmes-et-les-communautes-seront-honorees-sur-le-futur-troncon-de-la-ligne-bleue",
+  "description": "Repères de secteur approximatifs, préparés d’après les emplacements annoncés par la STM. Le point Anjou désigne le secteur des Galeries d’Anjou.",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Vertières"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.591,
+          45.567
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Mary Two-Axe-Earley"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.584,
+          45.575
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Césira-Parisotto"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.581,
+          45.583
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Madeleine-Parent"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.575,
+          45.592
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Anjou"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.565,
+          45.602
+        ]
+      }
+    }
+  ]
+}

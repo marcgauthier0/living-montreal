@@ -1,20 +1,26 @@
 import './montreal.css';
+import {CityViews} from './city-views.ts';
+import {english,initializeLanguage,layerNames,locale,tr} from './language.ts';
+import englishNotes from './layer-notes.en.json';
 import {Live} from './live/store.ts';
 import {MontrealScene,collection,type Entry} from './montreal-scene.ts';
 import {mapFeedIds} from '../../shared/map-feeds.ts';
 import type {Entity,SourceRecord} from '../../shared/model.ts';
 import type {FeatureCollection,Feature} from 'geojson';
 
+initializeLanguage();
 const $=(id:string)=>document.getElementById(id)!;
 const live=new Live(), enabled=new Set(['bixi','territoires']), states=new Map<string,HTMLElement>();
 const rows=new Map<string,HTMLLabelElement>(), colors=new Map<string,string>();
-const feeds=new Set<string>(mapFeedIds), liveIds=new Set(['bixi','stm','travaux','meteo']);
+const feeds=new Set<string>(mapFeedIds), liveIds=new Set(['bixi','stm','travaux','meteo','airliners']);
 const catalog=new Map<string,SourceRecord>(),tileLayers=new Map<string,[string,Entry]>();
 const loaded=new Set<string>(),refreshing=new Set<string>();
-const date=new Intl.DateTimeFormat('fr-CA',{timeZone:'America/Toronto',dateStyle:'short',timeStyle:'short'});
-const time=new Intl.DateTimeFormat('fr-CA',{timeZone:'America/Toronto',hour:'2-digit',minute:'2-digit'});
+const date=new Intl.DateTimeFormat(locale,{timeZone:'America/Toronto',dateStyle:'short',timeStyle:'short'});
+const time=new Intl.DateTimeFormat(locale,{timeZone:'America/Toronto',hour:'2-digit',minute:'2-digit'});
 let scene:MontrealScene,selected='';
-const total=(n:number)=>n.toLocaleString('fr-CA');
+let cityViews:CityViews|undefined, photoRequest=0;
+let followed='',lastFix=0;
+const total=(n:number)=>n.toLocaleString(locale);
 const districts=new Map<string,[number,number,number,number]>();
 let serviceTechnology='';
 function filterBroadband(){
@@ -23,8 +29,8 @@ function filterBroadband(){
   }
 }
 const names:Record<string,string>={bixi:'Stations BIXI',stm:'Autobus STM',travaux:'Permis de travaux',meteo:'Météo de Montréal',jetee:'Niveau du fleuve · Jetée nº 1',osm:'Bâtiments OpenStreetMap',lod2:'Bâtiments municipaux 3D · 2020',comptages:'Comptages aux intersections',territoires:'Limites administratives','rsqa-indice-qualite-air':'Qualité de l’air · mesures','segments-routiers-de-collecte-des-temps-de-parcours':'Segments de mesure Bluetooth','temps-de-parcours-sur-des-segments-routiers-historique':'Temps de parcours · 2019','batiment-2d':'Empreintes de toits · 2016','grands-parcs-parcs-d-arrondissements-et-espaces-publics':'Parcs et espaces publics','base-de-donnees-des-zones-inondables':'Zones inondables recensées'};
-function title(id:string){return names[id]??catalog.get(id)?.name??id;}
-function text(tag:string,value:string){const el=document.createElement(tag);el.textContent=value;return el;}
+function title(id:string){return (english?layerNames[id]:null)??names[id]??catalog.get(id)?.name??id;}
+function text(tag:string,value:string){const el=document.createElement(tag);el.textContent=tr(value);return el;}
 function display(id:string,name:string,value:string,stamp:string){
   const body=$('selection');body.replaceChildren(text('strong',name||title(id)),text('span',value),text('span',stamp));
   const row=catalog.get(id);
@@ -36,8 +42,18 @@ function inspectEntity(e:Entity){
   const p=e.props;let value:string;
   if(e.source==='bixi')value=p.bikes+' vélos · '+p.docks+' bornes libres'+(p.renting?'':' · Location fermée')+(p.returning?'':' · Retour fermé');
   else if(e.source==='travaux')value='Permis '+p.permit+' · '+p.status+' · '+p.reason;
+  else if(e.kind==='aircraft')value=e.label+(e.alt===undefined?'':' · '+total(e.alt)+' m');
   else value='Véhicule '+p.vehicle;
   display(e.source,e.label,value,e.source==='travaux'?'Du '+date.format(Number(p.start))+' au '+date.format(Number(p.end)):'Relevé du '+date.format(e.t));
+  if(e.kind==='bus'){
+    const button=text('button',followed===e.id?'Arrêter le suivi':'Suivre cet autobus');
+    button.onclick=()=>{
+      followed=followed===e.id?'':e.id;lastFix=e.t;
+      if(followed)scene.zoomDetail(e.lon,e.lat);
+      inspectEntity(e);
+    };
+    $('selection').append(button);
+  }
 }
 function findEntities(){
   const query=($('find-entity') as HTMLInputElement).value.trim().toLocaleLowerCase('fr');
@@ -52,9 +68,16 @@ function findEntities(){
   }
 }
 $('find-entity').oninput=findEntities;
-function state(id:string,value:string){const el=states.get(id);if(el)el.textContent=value;}
+function state(id:string,value:string){const el=states.get(id);if(el)el.textContent=tr(value);}
 function refreshLive(){
   if(!scene)return;
+  if(followed){
+    const bus=live.entities.get(followed);
+    if(!bus||selected!==followed||(bus.expires&&bus.expires<Date.now()))followed='';
+    else if(bus.t!==lastFix){
+      lastFix=bus.t;scene.map.easeTo({center:[bus.lon,bus.lat],duration:700});
+    }
+  }
   for(const id of liveIds){
     const h=live.health.get(id);
     const records=[...live.entities.values()].filter(e=>e.source===id&&(!e.expires||e.expires>Date.now()));
@@ -77,6 +100,7 @@ async function toggle(id:string,on:boolean){
   const tile=tileLayers.get(id),key=tile?.[0]??id;
   if(!scene)return;
   await scene.ready;
+  scene.map.on('dragstart',()=>{followed='';});
   if(!enabled.has(id)){scene.visible(key,false);if(id==='osm')scene.visible('toits-osm',false);return;}
   if(id==='osm'){scene.visible('toits-osm',true);return;}
   if(tile){
@@ -100,7 +124,7 @@ async function toggle(id:string,on:boolean){
 }
 function groupFor(id:string,cat:string){
   if(id==='bornes-recharge-publiques')return 'Réseaux et services publics';
-  if(['bixi','stm','travaux','exo'].includes(id))return 'Mobilité en direct';
+  if(['bixi','stm','travaux','exo','airliners'].includes(id))return 'Mobilité en direct';
   if(['osm','lod2','territoires','batiment-2d','geobase'].includes(id))return 'Maquette et territoire';
   if(id==='comptages'||id==='cifs')return 'Voirie et circulation';
   return cat;
@@ -116,7 +140,7 @@ function panel(){
     if(r.id.startsWith('photos-'))continue;
     const mappable=tileLayers.has(r.id)||liveIds.has(r.id)||feeds.has(r.id)||['osm','radar'].includes(r.id);
     if(!mappable){
-      if(r.docs){const a=document.createElement('a');a.className='info';a.href=r.docs;a.target='_blank';a.rel='noreferrer';a.textContent=r.name+' · '+(r.status==='unavailable'?'flux indisponible':r.auth.includes('Clé')?'clé requise':'fiche officielle');$('links').append(a);}
+      if(r.docs){const a=document.createElement('a');a.className='info';a.href=r.docs;a.target='_blank';a.rel='noreferrer';a.textContent=title(r.id)+' · '+(r.status==='unavailable'?(english?'feed unavailable':'flux indisponible'):r.auth.includes('Clé')?(english?'key required':'clé requise'):(english?'source page':'fiche officielle'));$('links').append(a);}
       continue;
     }
     const cat=groupFor(r.id,r.category);
@@ -132,6 +156,8 @@ function panel(){
     if(r.id==='desserte-rues-isde'){
       const choice=document.createElement('select');choice.id='internet-tech';choice.setAttribute('aria-label','Technologie Internet par rue');
       choice.add(new Option('Fibre ou câble coaxial',''));choice.add(new Option('Fibre','fibre'));choice.add(new Option('Câble coaxial','cable'));
+      choice.setAttribute('aria-label',tr('Technologie Internet par rue'));
+      for(const option of choice.options)option.text=tr(option.text);
       choice.onchange=()=>{serviceTechnology=choice.value;box.checked=true;void toggle(r.id,true);};
       section.append(choice);
     }
@@ -147,15 +173,20 @@ function panel(){
 }
 async function start(){
   const [sources,entries,areas]=await Promise.all(['/api/sources','/api/atlas','/territoires.json'].map(async url=>{const r=await fetch(url);if(!r.ok)throw Error(url);return r.json();}));
-  for(const r of sources as SourceRecord[])catalog.set(r.id,r);
+  for(const r of sources as SourceRecord[]){
+    if(english)r.limitations=(englishNotes as Record<string,string>)[r.id]??r.limitations;
+    catalog.set(r.id,r);
+  }
   const used=[...catalog.values()].filter(r=>['baked','integrated','on-demand'].includes(r.status)).length;
-  $('about-count').textContent=used+' sources intégrées ou disponibles sur demande, sur '+catalog.size+' recensées.';
+  $('about-count').textContent=tr(used+' sources intégrées ou disponibles sur demande, sur '+catalog.size+' recensées.');
   for(const [key,e] of Object.entries(entries as Record<string,Entry>))tileLayers.set(e.id,[key,e]);
   for(const region of areas as {name:string;bounds:[number,number,number,number]}[]){
     districts.set(region.name,region.bounds);($('district') as HTMLSelectElement).add(new Option(region.name,region.name));
   }
   enabled.add('osm');panel();
   scene=new MontrealScene($('canvas'),f=>{
+    const view=cityViews?.describe(f);
+    if(view&&!(f.source==='living-motion'&&live.entities.get(f.properties.id)?.kind==='bus')){selected='';display(view[0],view[1],view[2],view[3]);return;}
     const entity=live.entities.get(f.properties.id);
     selected=entity?.id??'';
     if(entity){inspectEntity(entity);return;}
@@ -165,6 +196,13 @@ async function start(){
     display(id,f.properties.name||title(id),String(f.properties.value??''),String(f.properties.stamp??(capture?'Extrait du '+capture:'')));
   });
   await scene.ready;
+  cityViews=new CityViews(scene.map,entries['eau-voirie'],live,()=>{
+    photoRequest++;
+    if(!$('time-dock').hidden)closeTime();
+    selected='';followed='';$('detail').hidden=true;scene.clearPopup();
+    if(innerWidth<=740)collapse(true);
+  });
+  scene.viewLayers=()=>cityViews?.hitLayers();
   scene.map.on('zoomend',()=>{for(const [id,[,entry]] of tileLayers)if(enabled.has(id))state(id,tileState(entry));});
   ($('photo-view') as HTMLButtonElement).disabled=false;
   scene.map.on('error',e=>{if('sourceId' in e && e.sourceId==='radar')state('radar','Indisponible');else console.error(e.error);});
@@ -175,7 +213,7 @@ async function start(){
   setInterval(()=>{for(const id of feeds)if(enabled.has(id))void toggle(id,true);},300000);
   setInterval(refreshLive,30000);
 }
-function updateClock(){const r=live.env.get('meteo');if(r){const w=r.value as {temp:number;station:string};$('weather').textContent=w.temp.toLocaleString('fr-CA')+' °C';$('weather').title=w.station+' · '+date.format(r.t)+' · ECCC';}$('clock').textContent=time.format(Date.now())+' · Montréal';}
+function updateClock(){const r=live.env.get('meteo');if(r){const w=r.value as {temp:number;station:string};$('weather').textContent=w.temp.toLocaleString(locale)+' °C';$('weather').title=w.station+' · '+date.format(r.t)+' · ECCC';}$('clock').textContent=time.format(Date.now())+' · Montréal';}
 $('district').onchange=()=>{
   const name=($('district') as HTMLSelectElement).value;
   if(!$('time-dock').hidden && photos?.districts().includes(name)){
@@ -192,6 +230,17 @@ const photoButton=$('photo-view') as HTMLButtonElement;
 const slider=$('time-slider') as HTMLInputElement;
 const sector=$('photo-sector') as HTMLSelectElement;
 let photos:Awaited<ReturnType<MontrealScene['surveys']>>|undefined;
+let yearTimer:number|undefined;
+function stopYears(){
+  window.clearInterval(yearTimer);yearTimer=undefined;
+  $('photo-play').textContent=tr('Défiler les années');$('photo-play').setAttribute('aria-pressed','false');
+}
+$('photo-play').onclick=()=>{
+  if(yearTimer!==undefined){stopYears();return;}
+  const next=()=>{slider.value=String((Number(slider.value)+1)%(Number(slider.max)+1));selectYear();};
+  next();yearTimer=window.setInterval(next,4500);
+  $('photo-play').textContent=tr('Arrêter le défilement');$('photo-play').setAttribute('aria-pressed','true');
+};
 function selectYear(){
   if(!photos)return;
   const year=photos.index.years[Number(slider.value)];
@@ -199,7 +248,7 @@ function selectYear(){
   slider.setAttribute('aria-valuetext',String(year));
   const previous=sector.value;
   photos.setYear(year);
-  sector.replaceChildren(new Option('Explorer un secteur…',''));
+  sector.replaceChildren(new Option(tr('Explorer un secteur…'),''));
   for(const name of photos.districts())sector.add(new Option(name,name));
   if(photos.districts().includes(previous))sector.value=previous;
   for(const tick of $('time-ticks').querySelectorAll('button'))tick.setAttribute('aria-pressed',String(tick.textContent===String(year)));
@@ -207,18 +256,23 @@ function selectYear(){
   if(source)($('photo-credit') as HTMLAnchorElement).href='https://donnees.montreal.ca/dataset/'+source.slug;
 }
 function closeTime(){
+  stopYears();
   photos?.stop();$('time-dock').hidden=true;
   photoButton.setAttribute('aria-pressed','false');
   photoButton.focus({preventScroll:true});
 }
 photoButton.onclick=async()=>{
   if(!$('time-dock').hidden){closeTime();return;}
+  if(cityViews?.mode!=='surface')cityViews?.show('surface');
+  cityViews?.stopTour();
+  const request=++photoRequest;
   photoButton.disabled=true;
   try{
     photos=await scene.surveys(({text,retry})=>{
-      if($('time-status').textContent!==text)$('time-status').textContent=text;
+      if($('time-status').textContent!==tr(text))$('time-status').textContent=tr(text);
       $('photo-retry').hidden=!retry;
     });
+    if(request!==photoRequest)return;
     if(!$('time-ticks').childElementCount){
       slider.max=String(photos.index.years.length-1);slider.value=slider.max;
       for(const [i,year] of photos.index.years.entries()){
@@ -235,7 +289,7 @@ photoButton.onclick=async()=>{
     }
     if(innerWidth<=740)collapse(true);
     slider.focus({preventScroll:true});
-  }catch(e){console.error(e);$('message').textContent='Catalogue photo indisponible. Cliquez pour réessayer.';}
+  }catch(e){console.error(e);$('message').textContent=tr('Catalogue photo indisponible. Cliquez pour réessayer.');}
   finally{photoButton.disabled=false;}
 };
 slider.oninput=selectYear;
@@ -246,4 +300,4 @@ $('close').onclick=()=>{selected='';$('detail').hidden=true;};
 function collapse(value:boolean){$('sidebar').classList.toggle('collapsed',value);$('panel-toggle').setAttribute('aria-expanded',String(!value));requestAnimationFrame(()=>scene?.map.resize());}
 collapse(innerWidth<=740);$('panel-toggle').onclick=()=>collapse(!$('sidebar').classList.contains('collapsed'));
 updateClock();setInterval(updateClock,30000);
-start().catch(e=>{console.error(e);$('message').textContent='Impossible de charger la carte. Vérifiez le serveur local et WebGL 2, puis rechargez.';});
+start().catch(e=>{console.error(e);$('message').textContent=tr('Impossible de charger la carte. Vérifiez le serveur local et WebGL 2, puis rechargez.');});

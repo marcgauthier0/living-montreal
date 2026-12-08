@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Atlas 3D et données publiques de l’agglomération de Montréal.",
+  "description": "A bilingual, moving 3D atlas of Montréal built from public data.",
   "engines": {
     "node": ">=20"
   },

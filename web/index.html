@@ -5,10 +5,21 @@
 <meta property="og:description" content="{{city.description}}"><meta property="og:image" content="{{city.social}}">
 <meta property="og:image:alt" content="{{city.picture}}"><meta name="twitter:card" content="summary_large_image"></head>
 <body>
-<header><div class="brand"><i aria-hidden="true"></i> {{city.title}}</div><span class="location" data-city-maker>Par <a href="{{city.makerUrl}}">{{city.maker}}</a></span><span id="weather" title="Observation régionale ECCC"></span><time id="clock"></time></header>
+<header><div class="brand"><i aria-hidden="true"></i> {{city.title}}</div><span class="location" data-city-maker>Par <a href="{{city.makerUrl}}">{{city.maker}}</a></span><span id="weather" title="Observation régionale ECCC"></span><time id="clock"></time><a id="language-link" href="?lang=en" lang="en">English</a></header>
 <main><aside id="sidebar"><div class="aside-top"><div><p class="kicker">Atlas 3D</p><h1>Montréal</h1></div><button id="panel-toggle" aria-expanded="true" aria-controls="panel-content">Couches</button></div>
 <div id="panel-content"><label class="field">Territoire<select id="district"><option value="">Toute l’agglomération</option></select></label>
 <div class="views"><button id="downtown">Centre-ville en 3D</button><button id="tilt">Vue inclinée</button></div>
+<label class="field view-field">Vue de la carte<select id="view-mode" disabled>
+<option value="living">Living · Montréal en mouvement</option><option value="surface">Surface · maquette 3D</option><option value="metro">Métro en rayons X</option><option value="water">Sous les rues · aqueduc et égouts</option>
+<option value="wire">Maquette filaire</option><option value="night">Montréal de nuit</option><option value="dusk">Crépuscule</option>
+<option value="future">Projets de transport</option><option value="history">Trajets enregistrés</option></select></label>
+<details id="camera-options"><summary>Caméras et visites</summary>
+<select id="view-place" aria-label="Point de vue"><option value="">Choisir un point de vue…</option></select>
+<label class="camera-check"><input type="checkbox" id="view-names" checked> Noms des lieux et des stations</label>
+<label class="field">Ambiance de surface<select id="surface-season"><option value="">Couleurs habituelles</option><option value="spring">Printemps</option><option value="summer">Été</option><option value="autumn">Automne</option><option value="snow">Neige</option><option value="rain">Pluie</option><option value="fog">Brume</option></select></label>
+<div class="view-tools"><button id="view-tour">Visite automatique</button><button id="view-full">Plein écran</button>
+<button id="view-save">Enregistrer la vue</button><button id="view-recall" disabled>Rappeler la vue</button><button id="view-share">Copier le lien de la vue</button></div>
+<small id="view-feedback" role="status"></small></details>
 <button id="photo-view" class="photo-view" aria-pressed="false" aria-controls="time-dock" disabled>Voyage dans le temps</button>
 <h2>Couches de données</h2><input id="filter" type="search" aria-label="Filtrer les sources" placeholder="Rechercher une source…">
 <div id="layers" aria-label="Couches de la carte"></div>
@@ -16,11 +27,22 @@
 <details id="reference"><summary>Autres sources du catalogue</summary><div id="links"></div></details>
 </div></aside>
 <section id="map" aria-label="Carte interactive de l’agglomération de Montréal"><div id="canvas"></div>
+<section id="view-dock" aria-labelledby="view-title" hidden>
+<div class="time-heading"><h2 id="view-title"></h2><button id="view-close" aria-label="Revenir à la surface">×</button></div>
+<p id="living-status" role="status" hidden></p>
+<div id="metro-key" hidden><span>1 Verte</span><span>2 Orange</span><span>4 Jaune</span><span>5 Bleue</span></div>
+<div id="water-filters" role="group" aria-label="Réseaux associés aux rues" hidden></div>
+<div id="history-controls" hidden><label for="record-time">Heure du relevé</label> <output id="record-date" for="record-time"></output>
+<input id="record-time" type="range" step="any" disabled><small id="record-status" role="status"></small></div>
+<a id="project-source" hidden href="https://www.stm.info/salle-de-presse/communiques-et-nouvelles/les-femmes-et-les-communautes-seront-honorees-sur-le-futur-troncon-de-la-ligne-bleue" target="_blank" rel="noreferrer">Prolongement de la ligne bleue</a>
+<p id="view-caption"></p><label id="alpha-row" for="surface-alpha" hidden>Opacité de la surface <output id="alpha-value" for="surface-alpha">55 %</output>
+<input type="range" id="surface-alpha" min="0" max="100" value="55"></label></section>
 <section id="time-dock" aria-label="Voyage dans le temps" hidden>
 <div class="time-heading"><h2>Voyage dans le temps</h2><button id="time-close" aria-label="Fermer le voyage dans le temps">×</button></div>
 <label for="time-slider">Année des photos <output id="time-year" for="time-slider">2020</output></label>
 <input id="time-slider" type="range" min="0" max="3" step="1" value="3" aria-valuetext="2020">
 <div id="time-ticks" aria-label="Choisir un relevé"></div>
+<button id="photo-play" aria-pressed="false">Défiler les années</button>
 <select id="photo-sector" aria-label="Explorer un secteur photographié"></select>
 <p id="time-status" role="status"></p><button id="photo-retry" hidden>Réessayer</button>
 <small><a id="photo-credit" rel="noreferrer" target="_blank">Photos de la Ville de Montréal</a> · Fond et services actuels</small>

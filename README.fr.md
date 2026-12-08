@@ -1,0 +1,97 @@
+# Montréal vivant
+
+[English](README.md)
+
+Remontez le temps dans les rues de Montréal, puis explorez les réseaux d’eau, d’électricité et de télécommunication à partir des données publiques. Choisissez un des **19 arrondissements ou 15 villes liées** pour commencer.
+
+Par [marcgauthier0](https://github.com/marcgauthier0). Basé sur [Living Boston](https://github.com/RealMithrandir/living-boston), de Philip Anderson. Montréal vivant figure dans le répertoire de [Living World](https://github.com/RealMithrandir/living-world/blob/main/cities/montreal.json).
+
+![Carte interactive de l’agglomération avec les stations BIXI regroupées](docs/media/montreal.png)
+
+## Lancer la carte
+
+Avec Node.js 22.12 ou plus récent, exécutez les commandes suivantes.
+
+```sh
+git clone https://github.com/marcgauthier0/living-montreal.git
+cd living-montreal
+npm ci
+npm run build
+npm start
+```
+
+Ouvrez [Montréal vivant](http://localhost:8787). Le dépôt inclut le fond de carte et les tuiles vectorielles. Les photos historiques se chargent depuis la publication GitHub à mesure que vous explorez. Les observations récentes nécessitent une connexion aux fournisseurs. Sur téléphone, le bouton **Couches** ouvre le panneau.
+
+## Regarder Montréal bouger
+
+![Le métro en mouvement au centre-ville de Montréal](docs/media/living-montreal.png)
+
+La carte s’ouvre en vue **Living** au-dessus du centre-ville. Les rames suivent les parcours, les arrêts et les horaires STM du jour à Montréal, incluant les exceptions de service. Les avions commerciaux et les autobus STM avec une clé utilisent les positions observées. Les points roses signalent une variation du nombre de vélos disponibles à une station BIXI.
+
+Les positions d’avion sont relevées toutes les 210 secondes et expirent après quatre minutes. Cliquez sur une icône pour voir sa source. Quand l’horaire de métro arrive à échéance, la carte retire les rames estimées et continue d’afficher les observations disponibles. [Source des observations aériennes](https://www.adsb.lol/docs/open-data/api/) · [Horaires de la STM](https://donnees.artm.quebec/catalogue/dataset/stm-horaires-planifies-et-trajets-des-bus-et-du-metro)
+
+## Explorer les données
+
+| Sur la carte | Ce que représente la couche |
+|---|---|
+| Bâtiments et rues | Les 904 tuiles OpenStreetMap couvrent l’agglomération. Les bâtiments apparaissent au zoom de quartier. Le bouton **Centre-ville en 3D** incline la carte autour de la Place Ville Marie. |
+| Géométrie municipale | 237 810 empreintes de toits du relevé 2016 et 48 057 tronçons de la géobase. Pour Ville-Marie, Outremont et Côte-des-Neiges–Notre-Dame-de-Grâce, 29 390 volumes simplifiés reprennent les hauteurs des 42 tuiles CityGML de 2020. |
+| Mobilité | BIXI indique les vélos et les bornes disponibles. Les permis municipaux indiquent la période autorisée. Les chantiers du Québec et les conditions hivernales se chargent sur demande. Les autobus STM nécessitent une clé serveur. |
+| Environnement | Température et station ECCC, radar des précipitations, mesures de qualité de l’air, niveau du fleuve à la Jetée nº 1, hydrométrie et séismes récents. Un flux peut renvoyer zéro observation locale. |
+| Archives et inventaires | Les pistes cyclables, les comptages, les temps de parcours, les arbres, la canopée, les parcs, l’art public et les installations sont consultables par emplacement. Les appels 311 et les interventions historiques sont regroupés par maille. |
+
+Les compteurs du panneau indiquent les éléments disponibles dans chaque couche. Pour repérer un bâtiment, rapprochez-vous avec la molette ou le bouton **+**. Sur ordinateur, glissez pour déplacer la carte et utilisez le clic droit en glissant pour l’incliner. Cliquez sur un groupe de stations pour le déplier.
+
+## Voir le métro et le sous-sol
+
+Dans **Vue de la carte**, choisissez **Métro en rayons X**. Les quatre lignes de la STM restent visibles quand vous diminuez l’opacité des rues et des bâtiments. Cliquez sur une des 68 stations pour lire les lignes qui la desservent. Le fichier de service planifié couvre le 24 août 2026 au 3 janvier 2027. [Parcours et stations de la STM](https://donnees.artm.quebec/catalogue/dataset/stm-horaires-planifies-et-trajets-des-bus-et-du-metro)
+
+Dans **Sous les rues · aqueduc et égouts**, trois filtres distinguent l’eau potable, les eaux usées et les eaux pluviales. Les pointillés suivent les 21 666 tronçons de rue du plan municipal. Les traits pleins suivent 55 tronçons de drains ou ponceaux et 165 tronçons de cours d’eau couverts cartographiés dans OpenStreetMap. Les sources intégrées ne donnent ni la profondeur ni les axes précis du réseau municipal d’aqueduc ou d’égout sanitaire. [Plan d’intervention municipal](https://donnees.montreal.ca/dataset/resultats-plan-intervention-actifs-eau-voirie-2023) · [OpenStreetMap](https://www.openstreetmap.org/copyright)
+
+Vous pouvez aussi passer en vue filaire, de nuit ou au crépuscule. **Caméras et visites** offre sept points de vue, une visite automatique, le plein écran et des commandes pour enregistrer ou partager votre cadrage.
+
+La vue **Projets de transport** situe les cinq futures stations de la ligne bleue par secteur. **Trajets enregistrés** permet de consulter les positions de véhicules archivées par le serveur local quand elles sont disponibles. La fiche d’un autobus STM permet aussi de suivre ses déplacements avec un flux actif. [Projet de la STM](https://www.stm.info/projets)
+
+## Voyage dans le temps
+
+Ouvrez **Voyage dans le temps**, choisissez un secteur et glissez le curseur pour comparer les façades et les toits au même endroit. Les quatre crans correspondent aux dates des prises de vue. La caméra garde son angle et son zoom. En vue d’ensemble, les zones ambrées indiquent où des photos sont disponibles. Cliquez dans une zone pour voir les bâtiments.
+
+![Le curseur des relevés et les façades photographiées de Montréal](docs/media/voyage-temps.png)
+
+| Relevé municipal | Tuiles | Secteurs photographiés |
+|---|---:|---|
+| [2009](https://donnees.montreal.ca/dataset/maquette-numerique-batiments-citygml-lod2-avec-textures) | 22 | Ville-Marie et quatre tuiles du Sud-Ouest |
+| [2013](https://donnees.montreal.ca/dataset/maquette-numerique-plateau-mont-royal-batiments-lod2-avec-textures) | 43 | Ville-Marie, Le Sud-Ouest, Le Plateau-Mont-Royal et Outremont |
+| [2016](https://donnees.montreal.ca/dataset/batiment-3d-2016-maquette-citygml-lod2-avec-textures2) | 73 | Ville-Marie, Le Sud-Ouest, Le Plateau-Mont-Royal, Outremont, Verdun et Côte-des-Neiges–Notre-Dame-de-Grâce |
+| [2020](https://donnees.montreal.ca/dataset/batiments-3d-2020-maquette-lod2-avec-textures) | 42 | Ville-Marie, Outremont et Côte-des-Neiges–Notre-Dame-de-Grâce |
+
+Les 80 archives de la Ville donnent **180 tuiles distinctes** après dédoublonnage. La carte utilise **148 445 textures** redimensionnées pour le Web et charge en priorité les bâtiments au centre de la vue. La couverture varie à l’intérieur des arrondissements. Dans une rue sans relevé pour l’année choisie, la carte l’indique et garde le fond actuel. La météo, les transports et les autres couches conservent leurs propres dates. [Archives des photos pour la carte](https://github.com/marcgauthier0/living-montreal/releases/tag/photos-montreal-v1)
+
+## Réseaux et services publics
+
+Ouvrez cette rubrique dans **Couches de données**, puis cliquez sur la carte pour lire le relevé et sa source.
+
+![Desserte en fibre par rue et sites Wi-Fi municipaux dans la carte de Montréal](docs/media/reseaux-montreal.jpg)
+
+| Couche | Ce que vous verrez |
+|---|---|
+| Internet par rue | 45 704 tronçons où la fibre ou le câble coaxial sont déclarés. Le filtre permet de choisir la technologie. Le tracé suit la rue. La disponibilité réelle dépend de l’adresse. [Carte nationale d’ISDE](https://ised-isde.canada.ca/app/scr/sittibc/web/bbmap?lang=fra) |
+| Électricité | Grandes lignes aériennes, consommation électrique déclarée en 2023 pour les bâtiments municipaux de 18 arrondissements et utilisation des bornes de recharge en 2025. [Relevé énergétique municipal](https://donnees.montreal.ca/dataset/consommation-emissions-batiments-municipaux) |
+| Eau potable | Réseaux associés aux rues, réparations d’aqueduc de 1972 à 2017, fontaines à boire et décompte des bornes d’incendie par maille de 250 m. [Réparations d’aqueduc](https://donnees.montreal.ca/dataset/reparation-reseau-eau-potable) |
+| Égouts et drainage | Regards et puisards par maille de 250 m, émissaires de surverse, cours d’eau et fossés. Les émissaires indiquent où un rejet peut survenir. [Ouvrages de surverse](https://donnees.montreal.ca/dataset/ouvrage-surverse) |
+| Wi-Fi municipal | Sites de desserte MTLWiFi en extérieur et dans des bâtiments publics. [Inventaire MTLWiFi](https://donnees.montreal.ca/dataset/couverture-du-reseau-wifi-mtlwifi) |
+
+La desserte Internet et les conduites associées aux rues décrivent les services du secteur. Les plans détaillés des conduits souterrains d’énergie et de télécommunications relèvent de la CSEM. [Services de la CSEM](https://csem.qc.ca/commission-des-services-electriques-de-montreal/services-aux-utilisateurs/)
+
+<!-- sources:start -->
+**80 sources recensées**, dont **71 intégrées ou disponibles sur demande**. Le [catalogue de Montréal](cities/montreal/DATA_SOURCES.md) précise le fournisseur, les droits et la couverture de chaque source.
+<!-- sources:end -->
+
+## Développement
+
+- `npm run dev` lance la vue sur [localhost:5173](http://localhost:5173) et son serveur de données sur le port 8787.
+- `npm test` vérifie notamment les limites administratives, les tuiles de bâtiments et le décodage des autobus. `npm run build` vérifie les types puis compile la carte.
+- Pour activer la STM, copiez `.env.example` vers `.env`, renseignez `STM_API_KEY` et redémarrez le serveur. [Accès développeurs STM](https://donnees.artm.quebec/catalogue/dataset/stm-bus-temps-reel-gtfs-realtime)
+- `npm run registry` régénère le catalogue. La reconstruction des archives géographiques est décrite dans [l’architecture](ARCHITECTURE.md).
+
+Ce projet est un fork de [Living Boston](https://github.com/RealMithrandir/living-boston). [Déploiement](docs/DEPLOY.md) · [Attribution des données](DATA_LICENSES.md) · [Licence du code](LICENSE)

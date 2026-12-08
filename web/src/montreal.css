@@ -20,3 +20,23 @@
 #time-dock small{font-size:.67rem;color:#52665a}#photo-credit{color:#315e4f}
 @media(max-width:740px){#time-dock{top:7px;left:7px;padding:9px 12px}.time-heading h2{font-size:1.2rem}.time-heading{margin-bottom:4px}}
 #about-open{margin-left:auto;background:transparent;border:0;text-decoration:underline;font-size:inherit;color:#206553}#about-city{max-width:min(28rem,90vw);border:1px solid #b1c3b8;border-radius:12px;background:#fbfcf7;color:#183e38;padding:1.5rem;line-height:1.45}#about-city::backdrop{background:#183e3866}#about-city h2{font:500 2rem 'Newsreader',Georgia,serif;margin:0}#about-city form{float:right}#about-city form button{padding:3px 9px;font-size:1.2rem}#about-city a,.location a{color:#206553}
+
+.view-field{margin-top:12px}
+#camera-options{margin:0 0 3px;padding:4px 0 9px}
+#camera-options summary{font-size:.82rem}
+.view-tools{display:flex;flex-wrap:wrap;gap:5px}
+.view-tools button{font-size:.78rem;padding:5px 8px}
+#view-feedback{display:block;font-size:.75rem}
+#view-dock{position:absolute;top:14px;left:14px;width:295px;max-width:calc(100% - 66px);padding:14px 16px;background:#142e37f5;color:#f3f3e5;border:1px solid #648080;border-radius:9px;box-shadow:0 3px 15px #10252c42}
+#view-close{background:transparent;color:inherit;border:0;font-size:1.25rem}
+#view-caption{font-size:.8rem;line-height:1.4;margin:.6rem 0}
+#metro-key:not([hidden]),#water-filters:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 10px}
+#metro-key span,#water-filters label{font-size:.77rem}
+#metro-key span:before{content:'';display:inline-block;width:.75rem;height:.23rem;margin-right:.25rem;vertical-align:middle;background:#00b300}
+#metro-key span:nth-child(2):before{background:#d95700}#metro-key span:nth-child(3):before{background:#ffd900}#metro-key span:nth-child(4):before{background:#0095e6}
+#water-filters input{margin:0 4px 0 0;accent-color:var(--swatch)}
+#alpha-row{font-size:.78rem}#alpha-value{float:right}#surface-alpha{width:100%;margin:3px 0 0;accent-color:#8bdfc7}
+@media(max-width:740px){#view-dock{top:7px;left:7px;padding:9px 12px}}
+
+#language-link{font-size:.83rem;color:#245b4c;text-underline-offset:3px}
+#record-time{width:100%;accent-color:#8bdfc7}#history-controls{font-size:.8rem}#project-source{font-size:.82rem;color:#a4dcf9}
