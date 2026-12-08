@@ -1,5 +1,7 @@
 # Attribution des données
 
+Les bornes de paiement sur rue proviennent de l’**Agence de mobilité durable**. La carte reprend les emplacements des bornes actives situées dans le secteur de l’atlas. Les panneaux, les feux, les rues piétonnes, les arceaux, le mobilier de parc et le jeu historique des collisions proviennent des données ouvertes de la Ville de Montréal. Les collisions géolocalisées de 2021 sont regroupées par maille de 500 m. [Agence de mobilité durable](https://donnees.montreal.ca/dataset/stationnements-municipaux-tarifes-sur-rue-et-hors-rue) · [Fiches et ressources municipales](cities/montreal/DATA_SOURCES.md) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+
 Les observations de navires proviennent d’Open Waters AIS. Le serveur interroge le secteur montréalais du Saint-Laurent toutes les minutes et conserve à l’affichage les relevés commerciaux de moins de dix minutes. L’accès personnel est offert pour les projets admissibles selon les conditions du fournisseur. [Open Waters AIS](https://openwaters.io/ais/) · [Conditions d’utilisation des forfaits](https://openwaters.io/ais/pricing/)
 
 Les parcours directionnels et les points d’accostage des navettes 2026 proviennent de l’Autorité régionale de transport métropolitain. La couche réunit les deux GeoJSON, abrège les attributs pour la carte et écarte une géométrie vide. [ARTM, réseaux de transport en commun](https://donnees.artm.quebec/catalogue/dataset/reseaux-de-transport-en-commun-artm) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

@@ -80,5 +80,13 @@
   "projet-ligne-bleue": "Approximate areas of five future stations announced by the STM.",
   "airliners": "Selected airline callsigns within 18 nautical miles of Montréal. Observations expire after four minutes; coverage varies.",
   "marine": "Positions from regional AIS receivers expire after ten minutes. Vessel dimensions default to class models when unavailable.",
-  "navettes-artm": "Seasonal route alignments and docks for 2026. Route details include published operating dates."
+  "navettes-artm": "Seasonal route alignments and docks for 2026. Route details include published operating dates.",
+  "panneaux-de-signalisation": "Physical signs marked as installed, including identified bicycle stop signs. Borough coverage varies.",
+  "feux-pietons": "Intersections with at least one signalised pedestrian crossing.",
+  "feux-malvoyants": "Intersections with at least one audible pedestrian signal.",
+  "stationnements-municipaux-tarifes-sur-rue-et-hors-rue": "Pay stations listed as active by Agence de mobilité durable. Space availability is unknown.",
+  "arceaux-velos": "Bike racks marked active in the 2016 inventory. Coverage is partial.",
+  "mobilierurbaingp": "Items recorded as active during the survey, largely conducted in 2013 and published in 2017.",
+  "rues-pietonnes": "Project locations from the 2017 pedestrianisation inventory. Current street closures require a separate source.",
+  "collisions-routieres": "Geolocated 2021 collisions on the municipal road network, aggregated into 500 m cells. Highways are excluded."
 }

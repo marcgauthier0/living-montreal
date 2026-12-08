@@ -60,13 +60,17 @@ The City of Montréal photographed building roofs and façades. Its four texture
 
 ## Data layers
 
+[Explore street signs on the Plateau](http://localhost:8787/?lang=en#vue=living,-73.57920,45.52260,16.4,45,0). Traffic signals and stop signs are enabled by default. Zoom to level 15 to see the red octagons. The traffic-light pictogram marks a signalised intersection. The inventory provides locations only. [Traffic signals](https://donnees.montreal.ca/dataset/feux-tous) · [Road signs](https://donnees.montreal.ca/dataset/panneaux-de-signalisation)
+
+In **Layers → Street signs and furniture**, select pedestrian or audible signals, on-street parking pay stations, bicycle racks or park furniture. Older inventories are labelled with their year or as archives. Under **Roads and traffic**, the 2021 collision layer shades 500 m cells by the number of reported collisions. Click a cell for its count. [Parking pay stations, Agence de mobilité durable](https://donnees.montreal.ca/dataset/stationnements-municipaux-tarifes-sur-rue-et-hors-rue) · [Collisions, Ville de Montréal](https://donnees.montreal.ca/dataset/collisions-routieres)
+
 - **Mobility and weather.** Check BIXI bike availability, STM buses with a server API key, roadwork permits, ECCC weather and radar, air quality and water levels at Pier No. 1.
 - **Buildings and streets.** The local atlas includes 904 basemap tiles, 237,810 municipal roof footprints, 48,057 street segments and 29,390 simplified 2020 building volumes.
 - **Electricity and telecom.** Explore overhead transmission lines, municipal building electricity use, public charging and municipal Wi-Fi. The national broadband map reports fibre or coax service along 45,704 street segments. Cable and conduit locations are unavailable in this layer. [Federal broadband map](https://ised-isde.canada.ca/app/scr/sittibc/web/bbmap?lang=eng)
 - **Water and drainage.** Explore historical water-main repairs, water fountains, sewer overflow outlets and grid counts of hydrants, manholes and catch basins. [City water-main repair records](https://donnees.montreal.ca/dataset/reparation-reseau-eau-potable)
 
 <!-- sources:start -->
-**82 catalogued sources**, including **73 integrated or available on demand**. The [source catalogue](cities/montreal/DATA_SOURCES.en.md) lists the publisher, licence and coverage of each dataset.
+**90 catalogued sources**, including **81 integrated or available on demand**. The [source catalogue](cities/montreal/DATA_SOURCES.en.md) lists the publisher, licence and coverage of each dataset.
 <!-- sources:end -->
 
 ## Development

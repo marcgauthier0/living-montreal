@@ -21,8 +21,8 @@ for(const [id,[key]] of Object.entries(inputs)){
   if(!existsSync(file)) throw Error('Missing '+file);
   const data=JSON.parse(readFileSync(file,'utf8'));
   if(!data.features.length) throw Error('Empty layer '+id);
-  const minzoom = ['arbres','empreintes','canopee','lod2'].includes(key) ? 12 : 8;
-  const maxzoom = ['empreintes','lod2'].includes(key) ? 14 : 13;
+  const minzoom = key==='arrets' ? 15 : ['arbres','empreintes','canopee','lod2','mobilier-parcs','arceaux','parcometres'].includes(key) ? 12 : 8;
+  const maxzoom = Math.max(minzoom,['empreintes','lod2'].includes(key) ? 14 : 13);
   const idx=new geojsonvt(data,{maxZoom:maxzoom,tolerance:1,indexMaxZoom:7,extent:4096,buffer:48});
   const tmp=folder+'/'+key+'.part',path=folder+'/'+key+'.mtiles';
   if(existsSync(tmp)) rmSync(tmp);

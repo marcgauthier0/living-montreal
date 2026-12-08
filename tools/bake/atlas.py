@@ -132,7 +132,46 @@ def native(id,p):
 
 def convert(id,p,fields):
     name_key, value_key=(list(fields)+["",""])[:2]
-    if id=="internet":
+    if id=="arrets":
+        # Physical stop signs only. Supplementary plates, advance warnings and bus stops have other codes.
+        codes={"RA-A","RA-A-3","RA-A-4","RA-A-1O","RA-A-0","ANJ-33","OUT-PR-19","SLR-RA-HDC"}
+        seen=set()
+        for r in read_csv(p):
+            sign=r["PANNEAU_ID_PAN"]
+            if not sign or sign in seen or r["DESCRIPTION_REP"]!="Réel" or r["CODE_RPA"] not in codes:continue
+            g=csv_point(r)
+            if g:
+                seen.add(sign)
+                label="Arrêt · voie cyclable" if r["CODE_RPA"]=="RA-A-0" else "Panneau d’arrêt"
+                yield feature(g,label,r["NOM_ARROND"]+" · "+r["CODE_RPA"])
+    elif id=="collisions-2021":
+        cells=Counter()
+        for r in read_csv(p):
+            if r["AN"]!="2021" or not csv_point(r):continue
+            x,y=number(r["LOC_X"]),number(r["LOC_Y"])
+            if math.isfinite(x) and math.isfinite(y):cells[math.floor(x/500),math.floor(y/500)]+=1
+        for (x,y),n in sorted(cells.items()):
+            cell=box(x*500,y*500,(x+1)*500,(y+1)*500)
+            g=trimmed(mapping(transform(cell,MTM.transform,interleaved=False)))
+            if g:
+                record=feature(g,"Collisions · 2021",str(n)+" · 500 m × 500 m")
+                record["properties"]["count"]=n
+                yield record
+    elif id=="parcometres":
+        for r in read_csv(p):
+            g=point(r["nLongitude"],r["nLatitude"])
+            if g and r["sStatut"]=="A":yield feature(g,r["sNomRue"],"№ "+r["nNoBorne"])
+    elif id=="arceaux":
+        for r in read_csv(p):
+            g=point(r["LONG"],r["LAT"])
+            if g and r["STATUT"]=="Actif":yield feature(g,r["MARQ"] or r["ELEMENT"],r["PARC"])
+    elif id=="mobilier-parcs":
+        for r in features(p):
+            a=r["properties"]
+            if a.get("Actif")!="O":continue
+            g=trimmed(r["geometry"])
+            if g:yield feature(g,a["ElementDes"],a["Nom_parc"])
+    elif id=="internet":
         folder=unpack(p,["ISP_Hex_FSI."+ext for ext in ("SHP","SHX","DBF","PRJ")])
         labels={"Fibre to the home":"fibre jusqu’au domicile","Coaxial Cable":"câble coaxial","DSL":"DSL"}
         coverage=defaultdict(set)

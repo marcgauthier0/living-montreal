@@ -386,5 +386,69 @@
     "count": 18,
     "geometry": "Polygon",
     "retrieved": "2026-12-08"
+  },
+  "arrets": {
+    "id": "panneaux-de-signalisation",
+    "minzoom": 15,
+    "maxzoom": 15,
+    "count": 18056,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "feux-pietons": {
+    "id": "feux-pietons",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 2234,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "feux-sonores": {
+    "id": "feux-malvoyants",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 339,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "parcometres": {
+    "id": "stationnements-municipaux-tarifes-sur-rue-et-hors-rue",
+    "minzoom": 12,
+    "maxzoom": 13,
+    "count": 1304,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "arceaux": {
+    "id": "arceaux-velos",
+    "minzoom": 12,
+    "maxzoom": 13,
+    "count": 746,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "mobilier-parcs": {
+    "id": "mobilierurbaingp",
+    "minzoom": 12,
+    "maxzoom": 13,
+    "count": 6616,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "rues-pietonnes": {
+    "id": "rues-pietonnes",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 53,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "collisions-2021": {
+    "id": "collisions-routieres",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 1467,
+    "geometry": "Polygon",
+    "retrieved": "2026-12-08"
   }
 }

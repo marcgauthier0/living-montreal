@@ -80,5 +80,13 @@
   "projet-ligne-bleue": "Blue line extension",
   "airliners": "Commercial flights · ADS-B positions",
   "marine": "Commercial vessels · St. Lawrence AIS",
-  "navettes-artm": "River shuttles · 2026 routes and docks"
+  "navettes-artm": "River shuttles · 2026 routes and docks",
+  "panneaux-de-signalisation": "Stop signs",
+  "feux-pietons": "Pedestrian signals",
+  "feux-malvoyants": "Accessible audible signals",
+  "stationnements-municipaux-tarifes-sur-rue-et-hors-rue": "On-street parking pay stations",
+  "arceaux-velos": "Bicycle racks · 2016 inventory",
+  "mobilierurbaingp": "Benches, picnic tables and park furniture · archive",
+  "rues-pietonnes": "Pedestrian street projects · 2017",
+  "collisions-routieres": "Road collisions · 2021 by grid cell"
 }

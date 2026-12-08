@@ -32,6 +32,14 @@
     "RUE_1",
     "RUE_2|ARRONDISSEMENT"
   ],
+  "panneaux-de-signalisation": ["arrets"],
+  "collisions-routieres": ["collisions-2021"],
+  "feux-pietons": ["feux-pietons", "RUE_1", "RUE_2"],
+  "feux-malvoyants": ["feux-sonores", "RUE_1", "RUE_2"],
+  "stationnements-municipaux-tarifes-sur-rue-et-hors-rue": ["parcometres"],
+  "arceaux-velos": ["arceaux"],
+  "mobilierurbaingp": ["mobilier-parcs"],
+  "rues-pietonnes": ["rues-pietonnes", "NOM_PROJET", "ARRONDISSEMENT"],
   "pistes-cyclables": [
     "pistes",
     "TYPE_VOIE_DESC|NOM_ARR_VILLE_DESC",

@@ -1,4 +1,5 @@
 import {english,tr} from './language.ts';
+import {streetSign} from './street-signs.ts';
 import { Map as CityMap, NavigationControl, ScaleControl, setWorkerUrl, Popup } from 'maplibre-gl';
 import type { FilterSpecification, LayerSpecification, MapGeoJSONFeature, GeoJSONSource, RasterTileSource, StyleSpecification } from 'maplibre-gl';
 import type {Feature,FeatureCollection} from 'geojson';
@@ -84,10 +85,15 @@ export class MontrealScene {
   private geometry(id:string,source:string,kind:string,color:string,vectorLayer=false){
     const common=vectorLayer?{source,'source-layer':'data'}:{source};
     let layer:LayerSpecification;
-    if(kind==='Polygon' && id==='lod2'){
+    if(id==='arrets'||id==='feux'){
+      this.map.addImage(id,streetSign(id),{pixelRatio:2});
+      layer={...common,id,type:'symbol',layout:{'icon-image':id,'icon-size':['interpolate',['linear'],['zoom'],8,.32,14,.55,17,1],'icon-padding':1,'icon-ignore-placement':true}};
+    } else if(kind==='Polygon' && id==='lod2'){
       layer={...common,id,type:'fill-extrusion',paint:{'fill-extrusion-color':'#a7b8b3','fill-extrusion-height':['get','height'],'fill-extrusion-opacity':.98}};
     } else if(id==='territoire'){
       layer={...common,id,type:'fill',paint:{'fill-color':'#4c8b78','fill-opacity':.11,'fill-outline-color':'#286148'}};
+    } else if(id==='collisions-2021'){
+      layer={...common,id,type:'fill',paint:{'fill-color':['interpolate',['linear'],['get','count'],1,'#f6d586',10,'#ef9e54',30,'#c35647',75,'#7c324d'],'fill-opacity':.64,'fill-outline-color':'#976d5d'}};
     } else if(kind==='Polygon'){
       layer={...common,id,type:'fill',paint:{'fill-color':color,'fill-opacity':.35,'fill-outline-color':color}};
     } else if(kind==='LineString'){
@@ -98,9 +104,9 @@ export class MontrealScene {
     this.map.addLayer(layer,id==='territoire'?'roads':'rues-label');
     this.drawn.add(id);
   }
-  tiles(key:string,entry:Entry,color:string){
+  tiles(key:string,entry:Entry,color:string,provider?:string){
     if(this.map.getSource(key))return;
-    this.map.addSource(key,vector(key,entry.minzoom,entry.maxzoom));
+    this.map.addSource(key,{...vector(key,entry.minzoom,entry.maxzoom),attribution:provider});
     this.geometry(key,key,entry.geometry,color,true);
     if(key==='lod2')this.photos?.applyMask();
   }

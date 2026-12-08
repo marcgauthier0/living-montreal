@@ -40,6 +40,10 @@ Les positions d’avion sont relevées toutes les 210 secondes et expirent aprè
 
 ## Explorer les données
 
+[Voir la signalisation sur le Plateau](http://localhost:8787/?lang=fr#vue=living,-73.57920,45.52260,16.4,45,0). Les feux et les panneaux d’arrêt sont activés à l’ouverture. Zoomez au niveau 15 pour les octogones rouges. Les trois pastilles du pictogramme de feu indiquent un carrefour équipé. La Ville publie les emplacements et ne fournit pas la couleur du feu en direct. [Feux](https://donnees.montreal.ca/dataset/feux-tous) · [Panneaux](https://donnees.montreal.ca/dataset/panneaux-de-signalisation)
+
+Dans **Couches → Signalisation et mobilier de rue**, activez les feux piétons ou sonores, les bornes de paiement sur rue, les arceaux à vélos ou le mobilier des grands parcs. Les inventaires historiques portent leur millésime ou la mention « archive ». Sous **Voirie et circulation**, la couche des collisions de 2021 colore les mailles de 500 m selon leur nombre. Cliquez sur une maille pour lire le total. [Bornes de paiement, Agence de mobilité durable](https://donnees.montreal.ca/dataset/stationnements-municipaux-tarifes-sur-rue-et-hors-rue) · [Collisions, Ville de Montréal](https://donnees.montreal.ca/dataset/collisions-routieres)
+
 | Sur la carte | Ce que représente la couche |
 |---|---|
 | Bâtiments et rues | Les 904 tuiles OpenStreetMap couvrent l’agglomération. Les bâtiments apparaissent au zoom de quartier. Le bouton **Centre-ville en 3D** incline la carte autour de la Place Ville Marie. |
@@ -92,7 +96,7 @@ Ouvrez cette rubrique dans **Couches de données**, puis cliquez sur la carte po
 La desserte Internet et les conduites associées aux rues décrivent les services du secteur. Les plans détaillés des conduits souterrains d’énergie et de télécommunications relèvent de la CSEM. [Services de la CSEM](https://csem.qc.ca/commission-des-services-electriques-de-montreal/services-aux-utilisateurs/)
 
 <!-- sources:start -->
-**82 sources recensées**, dont **73 intégrées ou disponibles sur demande**. Le [catalogue de Montréal](cities/montreal/DATA_SOURCES.md) précise le fournisseur, les droits et la couverture de chaque source.
+**90 sources recensées**, dont **81 intégrées ou disponibles sur demande**. Le [catalogue de Montréal](cities/montreal/DATA_SOURCES.md) précise le fournisseur, les droits et la couverture de chaque source.
 <!-- sources:end -->
 
 ## Développement

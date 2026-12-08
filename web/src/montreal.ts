@@ -11,7 +11,7 @@ import type {FeatureCollection,Feature} from 'geojson';
 
 initializeLanguage();
 const $=(id:string)=>document.getElementById(id)!;
-const live=new Live(), enabled=new Set(['bixi','territoires']), states=new Map<string,HTMLElement>();
+const live=new Live(), enabled=new Set(['bixi','territoires','feux-tous','panneaux-de-signalisation']), states=new Map<string,HTMLElement>();
 const rows=new Map<string,HTMLLabelElement>(), colors=new Map<string,string>();
 const feeds=new Set<string>(mapFeedIds), liveIds=new Set(['bixi','stm','travaux','meteo','airliners','marine']);
 const catalog=new Map<string,SourceRecord>(),tileLayers=new Map<string,[string,Entry]>();
@@ -35,7 +35,9 @@ function text(tag:string,value:string){const el=document.createElement(tag);el.t
 function display(id:string,name:string,value:string,stamp:string){
   const body=$('selection');body.replaceChildren(text('strong',name||title(id)),text('span',value),text('span',stamp));
   const row=catalog.get(id);
-  if(row?.category==='Réseaux et services publics')body.append(text('span',row.limitations));
+  if(row&&(row.category==='Réseaux et services publics'||groupFor(id,row.category)==='Signalisation et mobilier de rue'||id==='collisions-routieres')){
+    body.append(text('span',row.limitations));
+  }
   if(row?.docs){const a=document.createElement('a');a.href=row.docs;a.target='_blank';a.rel='noreferrer';a.textContent=row.provider;body.append(a);}
   $('detail').hidden=false;
 }
@@ -105,7 +107,7 @@ async function toggle(id:string,on:boolean){
   if(!enabled.has(id)){scene.visible(key,false);if(id==='osm')scene.visible('toits-osm',false);return;}
   if(id==='osm'){scene.visible('toits-osm',true);return;}
   if(tile){
-    scene.tiles(key,tile[1],colors.get(id)!);scene.visible(key,true);
+    scene.tiles(key,tile[1],colors.get(id)!,catalog.get(id)?.provider);scene.visible(key,true);
     if(key==='internet-rues')filterBroadband();
     state(id,tileState(tile[1]));return;
   }
@@ -124,6 +126,7 @@ async function toggle(id:string,on:boolean){
   finally{refreshing.delete(id);}
 }
 function groupFor(id:string,cat:string){
+  if(id==='feux-tous')return 'Signalisation et mobilier de rue';
   if(id==='bornes-recharge-publiques')return 'Réseaux et services publics';
   if(['bixi','stm','travaux','exo','airliners','marine'].includes(id))return 'Mobilité en direct';
   if(['osm','lod2','territoires','batiment-2d','geobase'].includes(id))return 'Maquette et territoire';
@@ -164,9 +167,10 @@ function panel(){
     }
   }
   const filter=$('filter') as HTMLInputElement;
+  const searchable=(value:string)=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
   filter.oninput=()=>{
-    const query=filter.value.toLocaleLowerCase('fr');
-    for(const [id,row] of rows)row.style.display=title(id).toLocaleLowerCase('fr').includes(query)?'':'none';
+    const query=searchable(filter.value.trim());
+    for(const [id,row] of rows)row.style.display=searchable(title(id)).includes(query)?'':'none';
     const tech=$('internet-tech');
     if(tech)tech.hidden=rows.get('desserte-rues-isde')?.style.display==='none';
     for(const section of groups.values()){const found=[...section.querySelectorAll('label')].some(el=>el.style.display!=='none');section.hidden=!found;if(query&&found)section.open=true;}
