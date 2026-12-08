@@ -15,7 +15,7 @@ from pyproj import Transformer
 from shapely.geometry import MultiPoint, mapping
 from shapely.ops import transform, unary_union
 
-OUT = Path("web/static/montreal/photo")
+OUT = Path("cities/montreal/static/photo")
 CENTER = (299980, 5040400)  # EPSG:32188
 TO_WGS = Transformer.from_crs(32188, 4326, always_xy=True)
 TO_WEB = Transformer.from_crs(32188, 3857, always_xy=True)

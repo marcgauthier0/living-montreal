@@ -49,7 +49,7 @@ await Promise.all(Array.from({length:5},async()=>{
   }
 }));
 for(const db of packs.values())db.close();
-const font='Noto Sans Regular', dir='web/static/montreal/glyphs/'+font;
+const font='Noto Sans Regular', dir='cities/montreal/static/glyphs/'+font;
 mkdirSync(dir,{recursive:true});
 for(const range of ['0-255','256-511','768-1023','8192-8447']){
   const res=await fetch('https://tiles.openfreemap.org/fonts/'+encodeURIComponent(font)+'/'+range+'.pbf');

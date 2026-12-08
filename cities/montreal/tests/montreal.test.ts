@@ -2,14 +2,37 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import Database from 'better-sqlite3';
 import { describe, expect, it, vi } from 'vitest';
-import { inMontreal } from '../shared/territory.ts';
-import { atlas } from '../server/src/core/atlas.ts';
-import { loadAdapters, loadRegistry } from '../server/src/core/load.ts';
-import type { AdapterContext } from '../server/src/core/adapter.ts';
-import stm from '../server/src/adapters/montreal/stm.ts';
-import type {SurveyIndex} from '../shared/photo-surveys.ts';
+import { inMontreal } from '../../../shared/territory.ts';
+import { atlas } from '../../../server/src/core/atlas.ts';
+import { loadAdapters, loadRegistry } from '../../../server/src/core/load.ts';
+import type { AdapterContext } from '../../../server/src/core/adapter.ts';
+import stm from '../adapters/stm.ts';
+import type {SurveyIndex} from '../../../shared/photo-surveys.ts';
+import {CITY} from '../../../shared/city.ts';
 
 describe('Montréal', () => {
+  it('credits the local city and keeps the published source counts in sync',()=>{
+    const records=loadRegistry(),readme=readFileSync('README.md','utf8');
+    expect(CITY.id).toBe('montreal');
+    expect(CITY.credit).toBe(true);
+    expect(readme).toContain(CITY.description);
+    expect(readme).toContain(`${records.length} sources recensées`);
+    expect(readme).toContain(`${records.filter(r=>['baked','integrated','on-demand'].includes(r.status)).length} intégrées ou disponibles sur demande`);
+  });
+  it('ships utility tiles with attributed sources and distinct technology filters',()=>{
+    const catalog=new Map(loadRegistry().map(r=>[r.id,r]));
+    for(const key of ['internet-rues','mtlwifi','regards','puisards','hydrants','emissaires','fosses','fontaines','aqueduc-reparations','recharges2025','electricite-batiments']){
+      expect(atlas[key].count).toBeGreaterThan(0);
+      expect(catalog.get(atlas[key].id)).toMatchObject({status:'baked',tested:{at:atlas[key].retrieved}});
+      const db=new Database('atlas/'+key+'.mtiles',{readonly:true,fileMustExist:true});
+      try{
+        const row=db.prepare('SELECT body FROM tiles ORDER BY z DESC LIMIT 1').get() as {body:Buffer};
+        const tile=gunzipSync(row.body);
+        expect(tile.includes(Buffer.from('data'))).toBe(true);
+        if(key==='internet-rues')for(const field of ['fibre','cable'])expect(tile.includes(Buffer.from(field))).toBe(true);
+      }finally{db.close();}
+    }
+  });
   it('indexes every textured municipal survey with contiguous, verifiable GLB ranges',()=>{
     const index:SurveyIndex=JSON.parse(readFileSync('atlas/photo-surveys.json','utf8'));
     expect(index.years).toEqual([2009,2013,2016,2020]);
@@ -32,7 +55,7 @@ describe('Montréal', () => {
     expect(loadRegistry().map(r => r.id)).toContain('jetee');
   });
   it('includes all boroughs and linked cities in the layer catalogue and navigation', () => {
-    const areas:{type:string}[]=JSON.parse(readFileSync('web/static/montreal/territoires.json','utf8'));
+    const areas:{type:string}[]=JSON.parse(readFileSync('cities/montreal/static/territoires.json','utf8'));
     expect(areas).toHaveLength(34);
     expect(areas.filter(r=>r.type==='Arrondissement')).toHaveLength(19);
     const catalog=new Map(loadRegistry().map(r=>[r.id,r.status]));
@@ -41,8 +64,8 @@ describe('Montréal', () => {
     expect(inMontreal(45.560,-73.715)).toBe(false); // Laval
   });
   it('ships the georeferenced CityGML sample with embedded JPEGs and texture coordinates', () => {
-    const meta=JSON.parse(readFileSync('web/static/montreal/photo/secteur.json','utf8'));
-    const glb=readFileSync('web/static/montreal/photo/ville-marie.glb');
+    const meta=JSON.parse(readFileSync('cities/montreal/static/photo/secteur.json','utf8'));
+    const glb=readFileSync('cities/montreal/static/photo/ville-marie.glb');
     expect(glb.toString('ascii',0,4)).toBe('glTF');
     expect(glb.readUInt32LE(8)).toBe(glb.length);
     const jsonEnd=20+glb.readUInt32LE(12);

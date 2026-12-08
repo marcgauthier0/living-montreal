@@ -7,7 +7,7 @@ COPY package.json package-lock.json ./
 RUN PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci
 COPY tsconfig.json ./
 COPY shared shared
-COPY registry registry
+COPY cities cities
 COPY atlas atlas
 COPY server server
 COPY tests tests
@@ -22,7 +22,7 @@ COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --chown=node:node server server
 COPY --chown=node:node shared shared
-COPY --chown=node:node registry registry
+COPY --chown=node:node cities cities
 COPY --chown=node:node atlas atlas
 RUN mkdir -p data && chown node:node data
 USER node

@@ -5,7 +5,7 @@ import Database from 'better-sqlite3';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 
-const inputs = JSON.parse(readFileSync('tools/bake/atlas-inputs.json','utf8'));
+const inputs = JSON.parse(readFileSync('cities/montreal/bake/atlas-inputs.json','utf8'));
 inputs.lod2=['lod2'];
 const folder = 'atlas';
 mkdirSync(folder,{recursive:true});
@@ -42,6 +42,10 @@ for(const [id,[key]] of Object.entries(inputs)){
   db.close();renameSync(tmp,path);
   manifest[key]={id,minzoom,maxzoom,count:data.features.length,geometry:data.features[0].geometry.type.replace('Multi',''),
     retrieved:new Date().toISOString().slice(0,10)};
+  if(key==='internet-rues'){
+    manifest[key].technologyCounts=Object.fromEntries(['fibre','cable'].map(tech=>
+      [tech,data.features.filter(f=>f.properties[tech]===1).length]));
+  }
   writeFileSync(indexFile+'.part',JSON.stringify(manifest,null,2)+'\n');
   renameSync(indexFile+'.part',indexFile);
   console.log(key,manifest[key].count);

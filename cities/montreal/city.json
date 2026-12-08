@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "id": "montreal",
+  "name": "Montréal",
+  "title": "Montréal vivant",
+  "region": "Agglomération de Montréal",
+  "description": "Remontez le temps dans les rues de Montréal, puis explorez les réseaux d’eau, d’électricité et de télécommunication à partir des données publiques.",
+  "tz": "America/Toronto",
+  "center": {
+    "lat": 45.53,
+    "lon": -73.72
+  },
+  "bounds": {
+    "south": 45.37,
+    "west": -74.01,
+    "north": 45.73,
+    "east": -73.45
+  },
+  "view": {
+    "open": {
+      "x": 0,
+      "z": 0,
+      "dist": 53000,
+      "az": 0,
+      "tilt": 0
+    }
+  },
+  "by": {
+    "name": "marcgauthier0",
+    "url": "https://github.com/marcgauthier0"
+  },
+  "repo": "https://github.com/marcgauthier0/living-montreal",
+  "credit": true,
+  "text": {
+    "picture": "Façades photographiées de Ville-Marie sur la carte de Montréal vivant.",
+    "standing": "Projet indépendant réalisé avec les données ouvertes de la Ville de Montréal et de ses partenaires."
+  }
+}

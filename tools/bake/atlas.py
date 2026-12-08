@@ -18,7 +18,7 @@ from shapely.geometry import box, mapping, shape
 RAW = Path(".geo/atlas/raw")
 OUT = Path(".geo/atlas/normalized")
 OUT.mkdir(parents=True, exist_ok=True)
-INPUTS = json.loads(Path("tools/bake/atlas-inputs.json").read_text("utf-8"))
+INPUTS = json.loads(Path("cities/montreal/bake/atlas-inputs.json").read_text("utf-8"))
 WEST, SOUTH, EAST, NORTH = -74.01, 45.37, -73.45, 45.73
 REGION = box(WEST, SOUTH, EAST, NORTH)
 MTM = Transformer.from_crs(32188, 4326, always_xy=True)
@@ -153,6 +153,56 @@ def convert(id,p,fields):
             cell=geometry[key]
             if cell.geom_type in ("Polygon","MultiPolygon") and cell.area>0:
                 yield feature(mapping(cell),"Couverture Internet · "+key,", ".join(sorted(tech))+" · technologies déclarées dans la maille de 25 km²")
+    elif id in ("regards","puisards","hydrants"):
+        # Municipal X/Y are metres in MTM zone 8. Count existing assets once per grid cell.
+        counts=Counter()
+        for row in read_csv(p):
+            if row.get("STATUT_ACTIF")!="EXISTANT" or not csv_point(row):continue
+            x,y=(number(row.get("COORDONNEE_SPATIALE_"+axis)) for axis in ("X","Y"))
+            if math.isfinite(x) and math.isfinite(y):counts[math.floor(x/250),math.floor(y/250)]+=1
+        label={"regards":"regards d’égout","puisards":"puisards","hydrants":"bornes d’incendie"}[id]
+        for (x,y),n in sorted(counts.items()):
+            g=point(*MTM.transform((x+.5)*250,(y+.5)*250))
+            if g:yield feature(g,f"{n} {label}","Inventaire municipal · maille de 250 m")
+    elif id=="electricite-batiments":
+        aliases={"CDN - NDG":"Côte-des-Neiges-Notre-Dame-de-Grâce","Sud-Ouest":"Le Sud-Ouest",
+                 "Plateau Mont-Royal":"Le Plateau-Mont-Royal","RDP - PAT":"Rivière-des-Prairies-Pointe-aux-Trembles",
+                 "Rosemont - Petite-Patrie":"Rosemont-La Petite-Patrie"}
+        groups=defaultdict(list)
+        for row in read_csv(p):
+            area=row["Arrondissement"]
+            name=aliases.get(area,area.replace(" - ","-"))
+            if name not in CENTRES:raise ValueError("Arrondissement énergétique inconnu : "+area)
+            gj=number(row["Electricite (GJ)"])
+            if math.isfinite(gj):groups[name].append(gj)
+        for area in POLYGONS:
+            name=area["properties"]["NOM"]
+            if name in groups:
+                values=groups[name]
+                yield feature(area["geometry"],name,f"{sum(values):,.0f} GJ d’électricité · {len(values)} déclarations municipales en 2023".replace(","," "))
+    elif id=="recharges2025":
+        stations=defaultdict(dict)
+        for row in read_csv(p):
+            g=csv_point(row);month=row["mois"].strip().lower();n=number(row["NOMBRE DE RECHARGE"])
+            if g and month and math.isfinite(n):
+                stations[(row["Borne"],*g["coordinates"])][month]=int(n)
+        for (station,x,y),months in sorted(stations.items()):
+            yield feature(point(x,y),"Recharge · "+station,f"{sum(months.values())} recharges en 2025 · {len(months)} mois renseignés")
+    elif id in ("aqueduc-reparations","fontaines"):
+        for row in read_csv(p):
+            g=csv_point(row)
+            if g:yield feature(g,first(row,name_key),first(row,value_key))
+    elif id=="internet-rues":
+        territory=union_all([shape(r["geometry"]) for r in POLYGONS])
+        for road in json.loads(p.read_bytes()):
+            coords=[list(map(float,pair.split(","))) for pair in road["coords"].split()]
+            if len(coords)<2:continue
+            line=shape({"type":"LineString","coordinates":coords}).intersection(territory)
+            if line.is_empty or line.geom_type not in ("LineString","MultiLineString"):continue
+            tech=", ".join(t for key,t in [("fibre","fibre"),("cable","câble coaxial")] if road[key])
+            item=feature(mapping(line),"Desserte · segment "+str(road["id"]),tech+" · disponibilité déclarée sur ce tronçon")
+            item["properties"].update(fibre=int(road["fibre"]),cable=int(road["cable"]))
+            yield item
     elif id=="electricite":
         with fiona.open(p,layer="carto_ser_ele_tel_aerien") as src:
             project=Transformer.from_crs(src.crs,4326,always_xy=True)

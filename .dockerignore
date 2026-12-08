@@ -3,7 +3,7 @@
 !package-lock.json
 !tsconfig.json
 !shared
-!registry
+!cities
 !server
 !tests
 !web

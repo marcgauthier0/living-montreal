@@ -1,4 +1,4 @@
-import { defineAdapter } from '../../core/adapter.ts';
+import { defineAdapter } from '../../../server/src/core/adapter.ts';
 
 interface Report {
   timestamp: { fr: string };

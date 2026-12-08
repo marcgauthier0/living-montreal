@@ -16,12 +16,19 @@ const time=new Intl.DateTimeFormat('fr-CA',{timeZone:'America/Toronto',hour:'2-d
 let scene:MontrealScene,selected='';
 const total=(n:number)=>n.toLocaleString('fr-CA');
 const districts=new Map<string,[number,number,number,number]>();
+let serviceTechnology='';
+function filterBroadband(){
+  if(scene?.map.getLayer('internet-rues')){
+    scene.map.setFilter('internet-rues',serviceTechnology?['==',['get',serviceTechnology],1]:null);
+  }
+}
 const names:Record<string,string>={bixi:'Stations BIXI',stm:'Autobus STM',travaux:'Permis de travaux',meteo:'Météo de Montréal',jetee:'Niveau du fleuve · Jetée nº 1',osm:'Bâtiments OpenStreetMap',lod2:'Bâtiments municipaux 3D · 2020',comptages:'Comptages aux intersections',territoires:'Limites administratives','rsqa-indice-qualite-air':'Qualité de l’air · mesures','segments-routiers-de-collecte-des-temps-de-parcours':'Segments de mesure Bluetooth','temps-de-parcours-sur-des-segments-routiers-historique':'Temps de parcours · 2019','batiment-2d':'Empreintes de toits · 2016','grands-parcs-parcs-d-arrondissements-et-espaces-publics':'Parcs et espaces publics','base-de-donnees-des-zones-inondables':'Zones inondables recensées'};
 function title(id:string){return names[id]??catalog.get(id)?.name??id;}
 function text(tag:string,value:string){const el=document.createElement(tag);el.textContent=value;return el;}
 function display(id:string,name:string,value:string,stamp:string){
   const body=$('selection');body.replaceChildren(text('strong',name||title(id)),text('span',value),text('span',stamp));
   const row=catalog.get(id);
+  if(row?.category==='Réseaux et services publics')body.append(text('span',row.limitations));
   if(row?.docs){const a=document.createElement('a');a.href=row.docs;a.target='_blank';a.rel='noreferrer';a.textContent=row.provider;body.append(a);}
   $('detail').hidden=false;
 }
@@ -72,7 +79,11 @@ async function toggle(id:string,on:boolean){
   await scene.ready;
   if(!enabled.has(id)){scene.visible(key,false);if(id==='osm')scene.visible('toits-osm',false);return;}
   if(id==='osm'){scene.visible('toits-osm',true);return;}
-  if(tile){scene.tiles(key,tile[1],colors.get(id)!);scene.visible(key,true);state(id,tileState(tile[1]));return;}
+  if(tile){
+    scene.tiles(key,tile[1],colors.get(id)!);scene.visible(key,true);
+    if(key==='internet-rues')filterBroadband();
+    state(id,tileState(tile[1]));return;
+  }
   if(liveIds.has(id)){refreshLive();return;}
   if(id==='radar'){scene.radar();scene.visible(id,true);state(id,'Radar ECCC');return;}
   if(refreshing.has(id))return;
@@ -88,13 +99,14 @@ async function toggle(id:string,on:boolean){
   finally{refreshing.delete(id);}
 }
 function groupFor(id:string,cat:string){
+  if(id==='bornes-recharge-publiques')return 'Réseaux et services publics';
   if(['bixi','stm','travaux','exo'].includes(id))return 'Mobilité en direct';
   if(['osm','lod2','territoires','batiment-2d','geobase'].includes(id))return 'Maquette et territoire';
   if(id==='comptages'||id==='cifs')return 'Voirie et circulation';
   return cat;
 }
 function tileState(entry:Entry){
-  return scene && scene.map.getZoom()<entry.minzoom?'Zoom '+entry.minzoom+'+':total(entry.count);
+  return scene && scene.map.getZoom()<entry.minzoom?'Zoom '+entry.minzoom+'+':total(entry.technologyCounts?.[serviceTechnology]??entry.count);
 }
 function panel(){
   const groups=new Map<string,HTMLDetailsElement>();
@@ -112,22 +124,32 @@ function panel(){
     if(!section){section=document.createElement('details');section.open=cat==='Mobilité en direct'||cat==='Maquette et territoire';section.append(text('summary',cat));groups.set(cat,section);$('layers').append(section);}
     const label=document.createElement('label');label.className='row';label.title=r.limitations;
     const box=document.createElement('input');box.type='checkbox';box.id=r.id;box.checked=enabled.has(r.id);box.onchange=()=>void toggle(r.id,box.checked);
-    const color=({bixi:'#a44b2c',travaux:'#77529e',stm:'#157fa2',lod2:'#627c71'} as Record<string,string>)[r.id]??hues[rows.size%hues.length];
+    const color=({bixi:'#a44b2c',travaux:'#77529e',stm:'#157fa2',lod2:'#627c71','desserte-rues-isde':'#79538e','couverture-du-reseau-wifi-mtlwifi':'#177d77'} as Record<string,string>)[r.id]??hues[rows.size%hues.length];
     colors.set(r.id,color);
     const dot=document.createElement('i');dot.className='dot';dot.style.background=color;
     const st=text('small',tileLayers.has(r.id)?total(tileLayers.get(r.id)![1].count):'');st.className='state';
     label.append(box,dot,text('span',title(r.id)),st);section.append(label);states.set(r.id,st);rows.set(r.id,label);
+    if(r.id==='desserte-rues-isde'){
+      const choice=document.createElement('select');choice.id='internet-tech';choice.setAttribute('aria-label','Technologie Internet par rue');
+      choice.add(new Option('Fibre ou câble coaxial',''));choice.add(new Option('Fibre','fibre'));choice.add(new Option('Câble coaxial','cable'));
+      choice.onchange=()=>{serviceTechnology=choice.value;box.checked=true;void toggle(r.id,true);};
+      section.append(choice);
+    }
   }
   const filter=$('filter') as HTMLInputElement;
   filter.oninput=()=>{
     const query=filter.value.toLocaleLowerCase('fr');
     for(const [id,row] of rows)row.style.display=title(id).toLocaleLowerCase('fr').includes(query)?'':'none';
+    const tech=$('internet-tech');
+    if(tech)tech.hidden=rows.get('desserte-rues-isde')?.style.display==='none';
     for(const section of groups.values()){const found=[...section.querySelectorAll('label')].some(el=>el.style.display!=='none');section.hidden=!found;if(query&&found)section.open=true;}
   };
 }
 async function start(){
   const [sources,entries,areas]=await Promise.all(['/api/sources','/api/atlas','/territoires.json'].map(async url=>{const r=await fetch(url);if(!r.ok)throw Error(url);return r.json();}));
   for(const r of sources as SourceRecord[])catalog.set(r.id,r);
+  const used=[...catalog.values()].filter(r=>['baked','integrated','on-demand'].includes(r.status)).length;
+  $('about-count').textContent=used+' sources intégrées ou disponibles sur demande, sur '+catalog.size+' recensées.';
   for(const [key,e] of Object.entries(entries as Record<string,Entry>))tileLayers.set(e.id,[key,e]);
   for(const region of areas as {name:string;bounds:[number,number,number,number]}[]){
     districts.set(region.name,region.bounds);($('district') as HTMLSelectElement).add(new Option(region.name,region.name));
@@ -165,6 +187,7 @@ $('district').onchange=()=>{
 $('downtown').onclick=()=>{($('district') as HTMLSelectElement).value='Ville-Marie';scene?.zoomDetail(-73.5681,45.5008);};
 $('home').onclick=()=>{($('district') as HTMLSelectElement).value='';scene?.home();};
 $('tilt').onclick=()=>scene?.tilt();
+$('about-open').onclick=()=>($('about-city') as HTMLDialogElement).showModal();
 const photoButton=$('photo-view') as HTMLButtonElement;
 const slider=$('time-slider') as HTMLInputElement;
 const sector=$('photo-sector') as HTMLSelectElement;

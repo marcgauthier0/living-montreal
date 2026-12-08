@@ -1,6 +1,6 @@
-import { defineAdapter } from '../../core/adapter.ts';
-import { inMontreal } from '../../../../shared/territory.ts';
-import type { Entity } from '../../../../shared/model.ts';
+import { defineAdapter } from '../../../server/src/core/adapter.ts';
+import { inMontreal } from '../../../shared/territory.ts';
+import type { Entity } from '../../../shared/model.ts';
 
 const base = 'https://gbfs.velobixi.com/gbfs/2-2/fr/';
 type Station = { station_id: string; name: string; lon: number; lat: number };

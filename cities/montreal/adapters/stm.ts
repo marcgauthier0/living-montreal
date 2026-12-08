@@ -1,7 +1,7 @@
-import { defineAdapter } from '../../core/adapter.ts';
-import { vehiclePositions } from '../transit/_gtfs.ts';
-import { inMontreal } from '../../../../shared/territory.ts';
-import type { Entity } from '../../../../shared/model.ts';
+import { defineAdapter } from '../../../server/src/core/adapter.ts';
+import { vehiclePositions } from '../../../server/src/adapters/transit/_gtfs.ts';
+import { inMontreal } from '../../../shared/territory.ts';
+import type { Entity } from '../../../shared/model.ts';
 
 export default defineAdapter({
   id: 'stm', intervalMs: 30_000, requires: ['STM_API_KEY'],

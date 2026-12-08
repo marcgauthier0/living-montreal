@@ -294,5 +294,97 @@
     "count": 44,
     "geometry": "Polygon",
     "retrieved": "2026-12-03"
+  },
+  "regards": {
+    "id": "regards-egouts",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 6927,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "puisards": {
+    "id": "puisards-egouts",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 6776,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "hydrants": {
+    "id": "geolocalisation-des-bornes-fontaines",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 6585,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "emissaires": {
+    "id": "ouvrage-surverse",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 162,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "fosses": {
+    "id": "cours-d-eau-et-fosse",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 1043,
+    "geometry": "LineString",
+    "retrieved": "2026-12-08"
+  },
+  "aqueduc-reparations": {
+    "id": "reparation-reseau-eau-potable",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 24077,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "mtlwifi": {
+    "id": "couverture-du-reseau-wifi-mtlwifi",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 446,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "recharges2025": {
+    "id": "utilisation-bornes-recharge-publique-voiture-electrique",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 726,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "fontaines": {
+    "id": "fontaines-a-boire-eau-exterieures",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 848,
+    "geometry": "Point",
+    "retrieved": "2026-12-08"
+  },
+  "internet-rues": {
+    "id": "desserte-rues-isde",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 45704,
+    "geometry": "LineString",
+    "retrieved": "2026-12-08",
+    "technologyCounts": {
+      "fibre": 36905,
+      "cable": 45159
+    }
+  },
+  "electricite-batiments": {
+    "id": "consommation-emissions-batiments-municipaux",
+    "minzoom": 8,
+    "maxzoom": 13,
+    "count": 18,
+    "geometry": "Polygon",
+    "retrieved": "2026-12-08"
   }
 }

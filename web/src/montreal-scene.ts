@@ -7,7 +7,7 @@ import { BOUNDS } from '../../shared/model.ts';
 import type {PhotoSurveys,SurveyState} from './photo-block.ts';
 
 setWorkerUrl(workerUrl);
-export type Entry = {id:string;minzoom:number;maxzoom:number;count:number;geometry:string;retrieved:string};
+export type Entry = {id:string;minzoom:number;maxzoom:number;count:number;geometry:string;retrieved:string;technologyCounts?:Record<string,number>};
 const area:[number,number,number,number]=[BOUNDS.west,BOUNDS.south,BOUNDS.east,BOUNDS.north];
 const font=['Noto Sans Regular'];
 const base='osm';

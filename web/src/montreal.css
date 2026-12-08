@@ -19,3 +19,4 @@
 #time-status{font-size:.79rem;line-height:1.35;margin:4px 0}
 #time-dock small{font-size:.67rem;color:#52665a}#photo-credit{color:#315e4f}
 @media(max-width:740px){#time-dock{top:7px;left:7px;padding:9px 12px}.time-heading h2{font-size:1.2rem}.time-heading{margin-bottom:4px}}
+#about-open{margin-left:auto;background:transparent;border:0;text-decoration:underline;font-size:inherit;color:#206553}#about-city{max-width:min(28rem,90vw);border:1px solid #b1c3b8;border-radius:12px;background:#fbfcf7;color:#183e38;padding:1.5rem;line-height:1.45}#about-city::backdrop{background:#183e3866}#about-city h2{font:500 2rem 'Newsreader',Georgia,serif;margin:0}#about-city form{float:right}#about-city form button{padding:3px 9px;font-size:1.2rem}#about-city a,.location a{color:#206553}

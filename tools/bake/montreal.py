@@ -60,6 +60,6 @@ if __name__ == "__main__":
     data = convert(root)
     if not data["buildings"] or not data["streets"]:
         raise ValueError("Empty city geometry")
-    target = Path(__file__).resolve().parents[2] / "web/static/montreal/ville-marie.json"
+    target = Path(__file__).resolve().parents[2] / "cities/montreal/static/ville-marie.json"
     target.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     print(f"{len(data['buildings'])} footprints, {len(data['streets'])} street sections")

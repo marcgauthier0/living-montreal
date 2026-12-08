@@ -1,4 +1,16 @@
 {
+  "consommation-emissions-batiments-municipaux": ["electricite-batiments"],
+  "desserte-rues-isde": ["internet-rues"],
+  "regards-egouts": ["regards"],
+  "puisards-egouts": ["puisards"],
+  "geolocalisation-des-bornes-fontaines": ["hydrants"],
+  "ouvrage-surverse": ["emissaires", "Nom Ouvrage", "Region"],
+  "cours-d-eau-et-fosse": ["fosses", "NOM"],
+  "reparation-reseau-eau-potable": ["aqueduc-reparations", "ARRONDISSEMENT", "DATE"],
+  "couverture-du-reseau-wifi-mtlwifi": ["mtlwifi", "Lieu", "Type"],
+  "utilisation-bornes-recharge-publique-voiture-electrique": ["recharges2025"],
+  "fontaines-a-boire-eau-exterieures": ["fontaines", "Nom_parc_lieu|Intersection", "Arrondissement"],
+
   "couverture-internet-isde": ["internet"],
   "lignes-transport-electrique": ["electricite"],
   "resultats-plan-intervention-actifs-eau-voirie-2023": ["eau-voirie"],

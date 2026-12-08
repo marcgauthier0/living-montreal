@@ -1,6 +1,6 @@
-import { csv, defineAdapter } from '../../core/adapter.ts';
-import { inMontreal } from '../../../../shared/territory.ts';
-import type { Entity } from '../../../../shared/model.ts';
+import { csv, defineAdapter } from '../../../server/src/core/adapter.ts';
+import { inMontreal } from '../../../shared/territory.ts';
+import type { Entity } from '../../../shared/model.ts';
 
 const url = 'https://donnees.montreal.ca/dataset/667342f7-f667-4c3c-9837-65e81312cd8d/resource/cc41b532-f12d-40fb-9f55-eb58c9a2b12b/download/entraves-travaux-en-cours.csv';
 export default defineAdapter({

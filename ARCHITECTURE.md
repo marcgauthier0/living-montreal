@@ -1,5 +1,9 @@
 # Architecture de Montréal vivant
 
+Le dossier `cities/montreal/` rassemble la fiche de présentation, les adaptateurs, le registre, le catalogue généré et la recette de construction locale. Le chargeur et le validateur de `shared/city.ts` proviennent de [Living Boston, révision 6fc969f](https://github.com/RealMithrandir/living-boston/commit/6fc969f). Cette édition utilise la carte MapLibre et les archives CityGML de Montréal. Vite reprend le titre, la description et le crédit de la fiche dans le HTML initial pour les aperçus de liens.
+
+Les segments Internet proviennent du service de la Carte nationale d’ISDE. La recette récupère les vues régionales, subdivise les vues trop denses, dédoublonne les identifiants et découpe les lignes aux limites municipales. Les codes de technologie de détail 10 et 2 désignent respectivement la fibre et le câble. Les menus filtrent les deux propriétés conservées dans les tuiles. [Description des données d’ISDE](https://ised-isde.canada.ca/site/acces-internet-haute-vitesse-canada/fr/internet-haute-vitesse-pour-tous-les-canadiens/fonds-pour-la-large-bande-universelle/information-sur-les-donnees-nationales-de-linternet-haute-vitesse)
+
 MapLibre GL JS affiche le fond OpenStreetMap, les bâtiments extrudés et les couches superposables. Les limites administratives de la Ville fournissent le sélecteur de territoires et le masque géographique pour BIXI, les permis et la STM. Le panneau associe chaque couche au registre, à son fournisseur et à sa fiche.
 
 | Route | Fonction |

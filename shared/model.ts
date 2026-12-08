@@ -170,7 +170,8 @@ export interface Delta {
 }
 
 /** Metropolitan viewport surrounding the entire agglomeration of Montréal. */
-export const BOUNDS = { south: 45.37, west: -74.01, north: 45.73, east: -73.45 } as const;
-export const CENTER = { lat: 45.53, lon: -73.72 } as const;
+import { CITY } from './city.ts';
+export const BOUNDS = CITY.bounds;
+export const CENTER = CITY.center;
 export const inBounds = (lat: number, lon: number, pad = 0) =>
   lat >= BOUNDS.south - pad && lat <= BOUNDS.north + pad && lon >= BOUNDS.west - pad && lon <= BOUNDS.east + pad;

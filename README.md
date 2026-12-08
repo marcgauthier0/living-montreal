@@ -1,6 +1,8 @@
 # Montréal vivant
 
-Une carte 3D de l’agglomération de Montréal, de Sainte-Anne-de-Bellevue à Pointe-aux-Trembles. Choisissez un des **19 arrondissements ou 15 villes liées**, activez une couche et cliquez sur un élément pour consulter sa fiche.
+Remontez le temps dans les rues de Montréal, puis explorez les réseaux d’eau, d’électricité et de télécommunication à partir des données publiques. Choisissez un des **19 arrondissements ou 15 villes liées** pour commencer.
+
+Par [marcgauthier0](https://github.com/marcgauthier0). Basé sur [Living Boston](https://github.com/RealMithrandir/living-boston), de Philip Anderson. Montréal vivant figure dans le répertoire de [Living World](https://github.com/RealMithrandir/living-world/blob/main/cities/montreal.json).
 
 ![Carte interactive de l’agglomération avec les stations BIXI regroupées](docs/media/montreal.png)
 
@@ -45,9 +47,25 @@ Ouvrez **Voyage dans le temps**, choisissez un secteur et glissez le curseur pou
 
 Les 80 archives de la Ville donnent **180 tuiles distinctes** après dédoublonnage. La carte utilise **148 445 textures** redimensionnées pour le Web et charge en priorité les bâtiments au centre de la vue. La couverture varie à l’intérieur des arrondissements. Dans une rue sans relevé pour l’année choisie, la carte l’indique et garde le fond actuel. La météo, les transports et les autres couches conservent leurs propres dates. [Archives des photos pour la carte](https://github.com/marcgauthier0/living-montreal/releases/tag/photos-montreal-v1)
 
-Dans **Réseaux et services publics**, explorez les grandes lignes électriques aériennes, les réseaux d’eau associés aux tronçons de rue et la couverture Internet par fibre, câble et DSL. Les polygones Internet décrivent les technologies déclarées dans le secteur. [Données nationales sur les services à large bande](https://open.canada.ca/data/fr/dataset/00a331db-121b-445d-b119-35dbbe3eedd9)
+## Réseaux et services publics
 
-Le [catalogue des 64 sources](DATA_SOURCES.md) donne les liens officiels, les licences, les dates de vérification et la couverture propre à chaque jeu. Les flux à accès limité disposent d’une fiche dans le panneau.
+Ouvrez cette rubrique dans **Couches de données**, puis cliquez sur la carte pour lire le relevé et sa source.
+
+![Desserte en fibre par rue et sites Wi-Fi municipaux dans la carte de Montréal](docs/media/reseaux-montreal.jpg)
+
+| Couche | Ce que vous verrez |
+|---|---|
+| Internet par rue | 45 704 tronçons où la fibre ou le câble coaxial sont déclarés. Le filtre permet de choisir la technologie. Le tracé suit la rue. La disponibilité réelle dépend de l’adresse. [Carte nationale d’ISDE](https://ised-isde.canada.ca/app/scr/sittibc/web/bbmap?lang=fra) |
+| Électricité | Grandes lignes aériennes, consommation électrique déclarée en 2023 pour les bâtiments municipaux de 18 arrondissements et utilisation des bornes de recharge en 2025. [Relevé énergétique municipal](https://donnees.montreal.ca/dataset/consommation-emissions-batiments-municipaux) |
+| Eau potable | Réseaux associés aux rues, réparations d’aqueduc de 1972 à 2017, fontaines à boire et décompte des bornes d’incendie par maille de 250 m. [Réparations d’aqueduc](https://donnees.montreal.ca/dataset/reparation-reseau-eau-potable) |
+| Égouts et drainage | Regards et puisards par maille de 250 m, émissaires de surverse, cours d’eau et fossés. Les émissaires indiquent où un rejet peut survenir. [Ouvrages de surverse](https://donnees.montreal.ca/dataset/ouvrage-surverse) |
+| Wi-Fi municipal | Sites de desserte MTLWiFi en extérieur et dans des bâtiments publics. [Inventaire MTLWiFi](https://donnees.montreal.ca/dataset/couverture-du-reseau-wifi-mtlwifi) |
+
+La desserte Internet et les conduites associées aux rues décrivent les services du secteur. Les plans détaillés des conduits souterrains d’énergie et de télécommunications relèvent de la CSEM. [Services de la CSEM](https://csem.qc.ca/commission-des-services-electriques-de-montreal/services-aux-utilisateurs/)
+
+<!-- sources:start -->
+**76 sources recensées**, dont **67 intégrées ou disponibles sur demande**. Le [catalogue de Montréal](cities/montreal/DATA_SOURCES.md) précise le fournisseur, les droits et la couverture de chaque source.
+<!-- sources:end -->
 
 ## Développement
 

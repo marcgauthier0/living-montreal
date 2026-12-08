@@ -1,7 +1,11 @@
 <!doctype html>
-<html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183e38"><title>Montréal vivant · Atlas 3D</title></head>
+<html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183e38"><title>{{city.title}} · Atlas 3D</title>
+<meta name="description" content="{{city.description}}"><meta name="author" content="{{city.maker}}">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_CA"><meta property="og:title" content="{{city.title}}">
+<meta property="og:description" content="{{city.description}}"><meta property="og:image" content="{{city.social}}">
+<meta property="og:image:alt" content="{{city.picture}}"><meta name="twitter:card" content="summary_large_image"></head>
 <body>
-<header><div class="brand"><i aria-hidden="true"></i> Montréal vivant</div><span class="location">Atlas de l’agglomération</span><span id="weather" title="Observation régionale ECCC"></span><time id="clock"></time></header>
+<header><div class="brand"><i aria-hidden="true"></i> {{city.title}}</div><span class="location" data-city-maker>Par <a href="{{city.makerUrl}}">{{city.maker}}</a></span><span id="weather" title="Observation régionale ECCC"></span><time id="clock"></time></header>
 <main><aside id="sidebar"><div class="aside-top"><div><p class="kicker">Atlas 3D</p><h1>Montréal</h1></div><button id="panel-toggle" aria-expanded="true" aria-controls="panel-content">Couches</button></div>
 <div id="panel-content"><label class="field">Territoire<select id="district"><option value="">Toute l’agglomération</option></select></label>
 <div class="views"><button id="downtown">Centre-ville en 3D</button><button id="tilt">Vue inclinée</button></div>
@@ -24,5 +28,9 @@
 <button id="home" aria-label="Recentrer toute l’agglomération" title="Vue d’ensemble">⌂</button>
 <div id="message" role="status">Chargement de l’agglomération…</div>
 <article id="detail" hidden><button id="close" aria-label="Fermer la fiche">×</button><div id="selection" aria-live="polite"></div></article></section>
-</main><footer><span>Glisser pour explorer · Clic droit pour incliner</span><a href="https://github.com/marcgauthier0/living-montreal/blob/main/DATA_SOURCES.md">Sources et attributions</a></footer>
+</main><footer><span>Glisser pour explorer · Clic droit pour incliner</span><button id="about-open">À propos</button><a href="{{city.repo}}/blob/main/cities/montreal/DATA_SOURCES.md">Sources et attributions</a></footer>
+<dialog id="about-city" aria-labelledby="about-title"><form method="dialog"><button aria-label="Fermer la présentation">×</button></form>
+<h2 id="about-title">{{city.title}}</h2><p>{{city.description}}</p><p><span data-city-maker>Par <a href="{{city.makerUrl}}">{{city.maker}}</a>. </span>{{city.standing}}</p>
+<p id="about-count"></p><p data-city-credit>Basé sur <a href="{{city.engine}}">Living Boston</a>, de Philip Anderson. Montréal fait partie de <a href="{{city.world}}">Living World</a>.</p>
+<a href="{{city.repo}}">Voir le projet sur GitHub</a></dialog>
 <script type="module" src="/src/montreal.ts"></script></body></html>

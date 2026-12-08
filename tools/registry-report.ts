@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadRegistry, ROOT } from '../server/src/core/load.ts';
 
@@ -17,5 +17,9 @@ for (const category of [...new Set(records.map(r => r.category))].sort((a,b) => 
   }
   lines.push('');
 }
-writeFileSync(join(ROOT, 'DATA_SOURCES.md'), lines.join('\n'));
+writeFileSync(join(ROOT, 'cities/montreal/DATA_SOURCES.md'), lines.join('\n'));
+const readme=join(ROOT,'README.md');
+const included=records.filter(r=>['baked','on-demand','integrated'].includes(r.status)).length;
+const summary=`**${records.length} sources recensées**, dont **${included} intégrées ou disponibles sur demande**. Le [catalogue de Montréal](cities/montreal/DATA_SOURCES.md) précise le fournisseur, les droits et la couverture de chaque source.`;
+writeFileSync(readme,readFileSync(readme,'utf8').replace(/(<!-- sources:start -->)[\s\S]*?(<!-- sources:end -->)/,`$1\n${summary}\n$2`));
 console.log(records.length + ' entrées dans le catalogue montréalais');

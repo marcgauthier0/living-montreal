@@ -5,7 +5,7 @@ from shapely.geometry import shape,mapping
 from shapely.ops import unary_union
 
 features=json.loads(Path(".geo/atlas/raw/territoires").read_bytes())["features"]
-out=Path("web/static/montreal/territoires.json")
+out=Path("cities/montreal/static/territoires.json")
 regions=[{"name":r["properties"]["NOM"],"type":r["properties"]["TYPE"],"bounds":list(shape(r["geometry"]).bounds)} for r in features]
 out.write_text(json.dumps(sorted(regions,key=lambda r:r["name"]),ensure_ascii=False,separators=(",",":")),encoding="utf-8")
 mask=unary_union([shape(r["geometry"]) for r in features]).simplify(.000015)
