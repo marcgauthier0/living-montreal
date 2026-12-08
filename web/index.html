@@ -1,37 +1,37 @@
 <!doctype html>
-<html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183e38"><title>{{city.title}} · Atlas 3D</title>
+<html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14181d"><title>{{city.title}} · Atlas 3D</title>
 <meta name="description" content="{{city.description}}"><meta name="author" content="{{city.maker}}">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_CA"><meta property="og:title" content="{{city.title}}">
 <meta property="og:description" content="{{city.description}}"><meta property="og:image" content="{{city.social}}">
 <meta property="og:image:alt" content="{{city.picture}}"><meta name="twitter:card" content="summary_large_image"></head>
-<body>
-<header><div class="brand"><i aria-hidden="true"></i> {{city.title}}</div><span class="location" data-city-maker>Par <a href="{{city.makerUrl}}">{{city.maker}}</a></span><span id="weather" title="Observation régionale ECCC"></span><time id="clock"></time><a id="language-link" href="?lang=en" lang="en">English</a></header>
-<main><aside id="sidebar"><div class="aside-top"><div><p class="kicker">Atlas 3D</p><h1>Montréal</h1></div><button id="panel-toggle" aria-expanded="true" aria-controls="panel-content">Couches</button></div>
-<div id="panel-content"><label class="field">Territoire<select id="district"><option value="">Toute l’agglomération</option></select></label>
-<div class="views"><button id="downtown">Centre-ville en 3D</button><button id="tilt">Vue inclinée</button></div>
-<label class="field view-field">Vue de la carte<select id="view-mode" disabled>
-<option value="living">Living · Montréal en mouvement</option><option value="harbour">Vieux-Port au crépuscule</option><option value="surface">Surface · maquette 3D</option><option value="metro">Métro en rayons X</option><option value="water">Sous les rues · aqueduc et égouts</option>
-<option value="wire">Maquette filaire</option><option value="night">Montréal de nuit</option><option value="dusk">Crépuscule</option>
-<option value="future">Projets de transport</option><option value="history">Trajets enregistrés</option></select></label>
+<body><main id="map"><div id="canvas" aria-label="Carte interactive de l’agglomération de Montréal"></div>
+<div id="ui" data-title="{{city.title}}">
+<p id="byline" class="by"><span data-city-maker>Par <a href="{{city.makerUrl}}">{{city.maker}}</a> · </span><a id="language-link" href="?lang=en" lang="en">English</a></p>
+<section id="sidebar" class="drawer" aria-label="Couches" hidden><div class="dh"><h2>Couches</h2><button class="x drawer-close" aria-label="Fermer le panneau">×</button></div>
+<details><summary>Mouvements de la ville</summary><div id="motion-filters"></div><label class="camera-check"><input id="motion-trails" type="checkbox"> Sillages et traces observés · 10 min</label><label class="camera-check"><input id="preview-cars" type="checkbox"> Voitures simulées sur les rues</label></details>
+<input id="filter" type="search" aria-label="Filtrer les sources" placeholder="Rechercher une source…">
+<div id="layers" aria-label="Couches de la carte"></div>
+<details id="reference"><summary>Autres sources du catalogue</summary><div id="links"></div></details>
+</section>
+<section id="places-drawer" class="drawer" aria-label="Secteurs et caméras" hidden><div class="dh"><h2>Secteurs et caméras</h2><button class="x drawer-close" aria-label="Fermer le panneau">×</button></div>
+<label class="field">Territoire<select id="district"><option value="">Toute l’agglomération</option></select></label>
+<div class="views"><button id="downtown">Centre-ville en 3D</button><button id="home">Vue d’ensemble</button><button id="tilt">Vue inclinée</button></div>
 <details id="camera-options"><summary>Caméras et visites</summary>
 <select id="view-place" aria-label="Point de vue"><option value="">Choisir un point de vue…</option></select>
 <label class="camera-check"><input type="checkbox" id="view-names" checked> Noms des lieux et des stations</label>
 <label class="field">Ambiance de surface<select id="surface-season"><option value="">Couleurs habituelles</option><option value="spring">Printemps</option><option value="summer">Été</option><option value="autumn">Automne</option><option value="snow">Neige</option><option value="rain">Pluie</option><option value="fog">Brume</option></select></label>
 <label class="camera-check"><input type="checkbox" id="living-photos"> Façades photographiées · 2020</label><small id="facade-status" role="status"></small>
-<div class="view-tools"><button id="view-tour">Visite automatique</button><button id="view-full">Plein écran</button>
+<div class="view-tools"><button id="view-tour">Visite automatique</button>
 <button id="view-save">Enregistrer la vue</button><button id="view-recall" disabled>Rappeler la vue</button><button id="view-share">Copier le lien de la vue</button></div>
 <small id="view-feedback" role="status"></small></details>
-<button id="photo-view" class="photo-view" aria-pressed="false" aria-controls="time-dock" disabled>Voyage dans le temps</button>
-<details><summary>Mouvements de la ville</summary><div id="motion-filters"></div><label class="camera-check"><input id="motion-trails" type="checkbox"> Sillages et traces observés · 10 min</label><label class="camera-check"><input id="preview-cars" type="checkbox"> Voitures simulées sur les rues</label></details>
-<h2>Couches de données</h2><input id="filter" type="search" aria-label="Filtrer les sources" placeholder="Rechercher une source…">
-<div id="layers" aria-label="Couches de la carte"></div>
-<details id="entity-search"><summary>Trouver une station, un permis ou un bus</summary><input id="find-entity" type="search" aria-label="Nom, adresse ou identifiant" placeholder="Nom, adresse ou identifiant…"><div id="matches"></div></details>
-<details id="reference"><summary>Autres sources du catalogue</summary><div id="links"></div></details>
-</div></aside>
-<section id="map" aria-label="Carte interactive de l’agglomération de Montréal"><div id="canvas"></div>
-<div id="cinema-heading"><strong>{{city.title}}</strong><div><time id="cinema-clock"></time> <span id="cinema-date"></span></div><small id="cinema-weather"></small></div>
-<details id="city-activity"><summary>Activité en ville</summary><ol id="city-activity-list"></ol></details>
-<div id="cinema-toolbar"><button id="cinema-layers" aria-expanded="false" aria-controls="sidebar" aria-keyshortcuts="L">Couches</button><button id="cinema-toggle" aria-pressed="false" disabled>Plein écran</button></div>
+</section>
+<section id="light-drawer" class="drawer" aria-label="Lumière" hidden><div class="dh"><h2>Lumière</h2><button class="x drawer-close" aria-label="Fermer le panneau">×</button></div>
+<label class="field">Éclairage de la carte<select id="light-mode"><option value="auto">Heure actuelle de Montréal</option><option value="day">Jour</option><option value="dusk">Crépuscule</option><option value="night">Nuit</option></select></label></section>
+<section id="views-drawer" class="drawer" aria-label="Vues de la carte" hidden><div class="dh"><h2>Vues de la carte</h2><button class="x drawer-close" aria-label="Fermer le panneau">×</button></div>
+<label class="field view-field">Vue de la carte<select id="view-mode" disabled>
+<option value="living">Living · Montréal en mouvement</option><option value="harbour">Vieux-Port au crépuscule</option><option value="surface">Surface · maquette 3D</option><option value="metro">Métro en rayons X</option><option value="water">Sous les rues · aqueduc et égouts</option>
+<option value="wire">Maquette filaire</option><option value="night">Montréal de nuit</option><option value="dusk">Crépuscule</option>
+<option value="future">Projets de transport</option><option value="history">Trajets enregistrés</option></select></label>
 <section id="view-dock" aria-labelledby="view-title" hidden>
 <div class="time-heading"><h2 id="view-title"></h2><button id="view-close" aria-label="Revenir à la surface">×</button></div>
 <p id="living-status" role="status" hidden></p>
@@ -44,8 +44,13 @@
 <a id="project-source" hidden href="https://www.stm.info/salle-de-presse/communiques-et-nouvelles/les-femmes-et-les-communautes-seront-honorees-sur-le-futur-troncon-de-la-ligne-bleue" target="_blank" rel="noreferrer">Prolongement de la ligne bleue</a>
 <p id="view-caption"></p><label id="alpha-row" for="surface-alpha" hidden>Opacité de la surface <output id="alpha-value" for="surface-alpha">55 %</output>
 <input type="range" id="surface-alpha" min="0" max="100" value="55"></label></section>
-<section id="time-dock" aria-label="Voyage dans le temps" hidden>
-<div class="time-heading"><h2>Voyage dans le temps</h2><button id="time-close" aria-label="Fermer le voyage dans le temps">×</button></div>
+</section>
+<section id="search-drawer" class="drawer" aria-label="Recherche" hidden><div class="dh"><h2>Recherche</h2><button class="x drawer-close" aria-label="Fermer le panneau">×</button></div>
+<div id="entity-search"><input id="find-entity" type="search" aria-label="Nom, adresse ou identifiant" placeholder="Nom, adresse ou identifiant…"><div id="matches"></div></div>
+</section>
+<button class="status" id="feed-status" data-drawer="sidebar"><i aria-hidden="true"></i><span>Connexion…</span></button>
+<section class="drawer past" id="time-dock" aria-label="Voyage dans le temps" hidden>
+<div class="time-heading"><h2>Voyage dans le temps</h2><button class="x" id="time-close" aria-label="Fermer le voyage dans le temps">×</button></div>
 <label for="time-slider">Année des photos <output id="time-year" for="time-slider">2020</output></label>
 <input id="time-slider" type="range" min="0" max="3" step="1" value="3" aria-valuetext="2020">
 <div id="time-ticks" aria-label="Choisir un relevé"></div>
@@ -54,12 +59,11 @@
 <p id="time-status" role="status"></p><button id="photo-retry" hidden>Réessayer</button>
 <small><a id="photo-credit" rel="noreferrer" target="_blank">Photos de la Ville de Montréal</a> · Fond et services actuels</small>
 </section>
-<button id="home" aria-label="Recentrer toute l’agglomération" title="Vue d’ensemble">⌂</button>
 <div id="message" role="status">Chargement de l’agglomération…</div>
-<article id="detail" hidden><button id="close" aria-label="Fermer la fiche">×</button><div id="selection" aria-live="polite"></div></article></section>
-</main><footer><span>Glisser pour explorer · Clic droit pour incliner</span><button id="about-open">À propos</button><a href="{{city.repo}}/blob/main/cities/montreal/DATA_SOURCES.md">Sources et attributions</a></footer>
-<dialog id="about-city" aria-labelledby="about-title"><form method="dialog"><button aria-label="Fermer la présentation">×</button></form>
+<article class="panel" id="detail" hidden><button class="x" id="close" aria-label="Fermer la fiche">×</button><div id="selection" aria-live="polite"></div></article>
+<section class="drawer d-about" id="about-city" aria-labelledby="about-title" hidden><button class="x drawer-close" aria-label="Fermer la présentation">×</button>
 <h2 id="about-title">{{city.title}}</h2><p>{{city.description}}</p><p><span data-city-maker>Par <a href="{{city.makerUrl}}">{{city.maker}}</a>. </span>{{city.standing}}</p>
 <p id="about-count"></p><p data-city-credit>Basé sur <a href="{{city.engine}}">Living Boston</a>, de Philip Anderson. Montréal fait partie de <a href="{{city.world}}">Living World</a>.</p>
-<a href="{{city.repo}}">Voir le projet sur GitHub</a></dialog>
+<p><a id="source-credit" href="{{city.repo}}/blob/main/cities/montreal/DATA_SOURCES.md">Sources et attributions</a></p>
+<a href="{{city.repo}}">Voir le projet sur GitHub</a></section></div></main>
 <script type="module" src="/src/montreal.ts"></script></body></html>

@@ -30,7 +30,7 @@ export function initializeLanguage(){
   const link=document.getElementById('language-link') as HTMLAnchorElement;
   const other=english?'fr':'en';
   const url=new URL(location.href);url.searchParams.set('lang',other);
-  link.href=url.href;link.textContent=english?'Français':'English';link.lang=other;link.hreflang=other;
+  link.href=url.href;link.textContent=other.toUpperCase();link.title=english?'Français':'English';link.setAttribute('aria-label',link.title);link.lang=other;link.hreflang=other;
   link.onclick=()=>{try{localStorage.setItem('montreal.language',other);}catch{} const latest=new URL(location.href);latest.searchParams.set('lang',other);link.href=latest.href;};
   if(!english)return;
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
@@ -42,7 +42,7 @@ export function initializeLanguage(){
     for(const attr of ['title','aria-label','placeholder'])if(el.hasAttribute(attr))el.setAttribute(attr,tr(el.getAttribute(attr)!));
   }
   document.title='Living Montréal · 3D atlas';
-  const sourceLink=document.querySelector<HTMLAnchorElement>('footer a');
+  const sourceLink=document.querySelector<HTMLAnchorElement>('#source-credit');
   if(sourceLink)sourceLink.href=sourceLink.href.replace('/DATA_SOURCES.md','/DATA_SOURCES.en.md');
   const description=document.querySelector('meta[name="description"]');
   if(description)description.setAttribute('content',tr(description.getAttribute('content')!));

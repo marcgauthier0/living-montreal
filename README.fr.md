@@ -26,7 +26,9 @@ Ouvrez [Montréal vivant](http://localhost:8787). Le dépôt inclut le fond de c
 
 ![Le Vieux-Port en plein écran avec les navires AIS sur le fleuve et l’heure de Montréal](docs/media/montreal-harbour.png)
 
-[Ouvrir le Vieux-Port en plein écran](http://localhost:8787/?lang=fr&cinema=1#vue=harbour,-73.55030,45.50750,14.85,66,-46). L’heure de Montréal, la date et la dernière température disponible apparaissent en haut à gauche. **Couches** ouvre les filtres par-dessus la carte. **Quitter** ramène à l’atlas.
+[Ouvrir le Vieux-Port en plein écran](http://localhost:8787/?lang=fr&cinema=1#vue=harbour,-73.55030,45.50750,14.85,66,-46). L’heure de Montréal, la date et la dernière température disponible apparaissent en haut à gauche. **Couches** ouvre les filtres par-dessus la carte. **Secteurs et caméras** ouvre les lieux, les visites et les caméras enregistrées. La lune règle la lumière selon le soleil à Montréal, avec des aperçus de jour, du crépuscule et de nuit. L’icône d’historique ouvre les relevés photographiques.
+
+Le fil **Activité en ville** affiche les fermetures de rue prévues, les entraves, les chantiers de Québec 511, les avis municipaux, les alertes météo et les relevés récents de qualité de l’air, en plus des observations BIXI et maritimes. Sélectionnez une entrée pour consulter sa source et son emplacement lorsqu’il est publié.
 
 Cliquez sur **Voir un navire** pour visiter un bateau commercial. La carte consulte Open Waters AIS chaque minute et retire les positions après dix minutes. Un cargo à quai peut rester sur place. La couche des navettes ARTM montre les deux directions de six lignes saisonnières et neuf points d’accostage pour 2026. La vue du Vieux-Port affiche aussi le dernier niveau disponible à la Jetée nº 1. [Open Waters AIS](https://openwaters.io/ais/) · [Réseau fluvial de l’ARTM](https://donnees.artm.quebec/catalogue/dataset/reseaux-de-transport-en-commun-artm)
 

@@ -2,10 +2,10 @@ import type {ExpressionSpecification,Map as CityMap} from 'maplibre-gl';
 import {sunMoon} from '../../shared/sun-moon.ts';
 
 type Light='day'|'dusk'|'night';
-const materials={
-  day:{land:'#e9e6da',water:'#557f8a',stone:'#cfbba7',tower:'#9baeb4',road:'#fbf5e9',park:'#aabf99',roof:'#c5bba7'},
-  dusk:{land:'#a39996',water:'#526678',stone:'#a17c70',tower:'#7c808d',road:'#debc94',park:'#858d79',roof:'#998b91'},
-  night:{land:'#262e39',water:'#192f42',stone:'#424754',tower:'#465266',road:'#967c57',park:'#384b48',roof:'#313c4d'}
+export const materials={
+  day:{land:'#9d9b90',water:'#4c7881',stone:'#c2b6a6',artery:'#85817a',road:'#686967',park:'#7f906f',roof:'#a49f97',institution:'#97978e'},
+  dusk:{land:'#817e79',water:'#3f6570',stone:'#b1a197',artery:'#777373',road:'#54565a',park:'#69775e',roof:'#888684',institution:'#787774'},
+  night:{land:'#303840',water:'#254951',stone:'#646571',artery:'#796f63',road:'#53555b',park:'#3e534d',roof:'#484c55',institution:'#393f47'}
 };
 function image(size:number,draw:(ctx:CanvasRenderingContext2D)=>void){
   const c=document.createElement('canvas');c.width=c.height=size;
@@ -31,6 +31,7 @@ export class HarbourLight{
   private season='';
   private condition='';
   private conditionTime=0;
+  private lighting='auto';
   private reduced=matchMedia('(prefers-reduced-motion: reduce)');
   private flakes=document.createElement('div');
   private fields=[['paper','background-color'],['roads','line-color'],['arteries','line-color'],['greens','fill-color'],['forest','fill-color'],['water','fill-color'],['waterways','line-color'],['institution','fill-color'],['toits-osm','fill-extrusion-color']] as const;
@@ -44,7 +45,7 @@ export class HarbourLight{
         let n=121;
         for(let y=4;y<64;y+=8)for(let x=2;x<64;x+=6){
           n=(n*16807)%2147483647;
-          g.fillStyle=key==='night'?(n%5===0?'#efd9a4':'#303641'):key==='dusk'?(n%7===0?'#e8c59a':'#897c7b'):'#ad9f92';
+          g.fillStyle=key==='night'?(n%5===0?'#efd9a4':'#4b4d58'):key==='dusk'?(n%7===0?'#d9c5a3':'#948b84'):'#aa9f91';
           g.fillRect(x,y,3,4);
         }
       }));
@@ -60,32 +61,34 @@ export class HarbourLight{
     map.on('remove',()=>{clearInterval(timer);this.flakes.remove();});
   }
   private enabled(){return ['living','harbour','dusk','night','surface'].includes(this.scene);}
-  set(mode:string,season:string,condition:string,time:number){
+  set(mode:string,season:string,condition:string,time:number,lighting:string){
+    this.lighting=lighting;
     this.scene=mode;this.season=season;this.condition=condition;this.conditionTime=time;this.apply();
   }
   private apply(){
     const enabled=this.enabled();
     const alt=sunMoon(Date.now(),45.51,-73.55).sun.alt;
-    const light:Light=this.scene==='harbour'||this.scene==='dusk'?'dusk':this.scene==='night'?'night':this.scene==='surface'?'day':alt< -6?'night':alt<5?'dusk':'day';
+    const light:Light=this.lighting==='day'||this.lighting==='night'||this.lighting==='dusk'?this.lighting:alt< -6?'night':alt<5?'dusk':'day';
     const snow=this.season==='snow'||(!this.season&&Date.now()-this.conditionTime<3*3600000&&/neige|flocon|snow/i.test(this.condition));
     const roofs=enabled&&this.map.getLayoutProperty('toits-osm','visibility')!=='none';
     const state=[enabled,light,snow,roofs,this.season].join('/');
     if(state===this.last)return;this.last=state;
     const m=materials[light];
     this.map.getContainer().dataset.light=enabled?light:'atlas';
-    if(enabled)this.map.setLight({anchor:'map',color:light==='night'?'#aab6ce':light==='dusk'?'#ffddbb':'#fff2df',intensity:light==='night'?.18:.4,position:[1.4,light==='dusk'?262:light==='night'?125:sunMoon(Date.now(),45.51,-73.55).sun.az,light==='dusk'?78:54]});
+    if(enabled)this.map.setLight({anchor:'map',color:light==='night'?'#aab6ce':light==='dusk'?'#f3e1d3':'#fff4e5',intensity:light==='night'?.18:.4,position:[1.4,light==='dusk'?262:light==='night'?125:sunMoon(Date.now(),45.51,-73.55).sun.az,light==='dusk'?74:54]});
     this.flakes.hidden=!enabled||!snow;
     this.map.setLayoutProperty('river-ripples','visibility',enabled?'visible':'none');
     this.map.setLayoutProperty('buildings-roof','visibility',roofs?'visible':'none');
     this.map.setPaintProperty('toits-osm','fill-extrusion-pattern',enabled?'facade-'+light:undefined);
-    this.map.setPaintProperty('buildings-roof','fill-extrusion-color',snow?'#ebeef0':m.roof);
+    this.map.setPaintProperty('buildings-roof','fill-extrusion-color',snow?'#ebeef0':
+      ['interpolate',['linear'],['coalesce',['get','render_height'],8],4,m.roof,85,m.stone,180,m.roof]);
     const seasonal:Record<string,string[]>={
       spring:['#eef1df','#bbd79f'],summer:['#e9e6cc','#97b07e'],autumn:['#ead8c2','#c49c68'],
       rain:['#acb8b5','#819986'],fog:['#dfe4df','#c4d0c5']
     };
     const palette=seasonal[this.season];
-    for(const layer of ['lieux','rues-label']){this.map.setPaintProperty(layer,'text-color',light==='night'?'#d3d6d0':'#526264');this.map.setPaintProperty(layer,'text-halo-color',light==='night'?'#27323d':light==='dusk'?'#d4c7bd':'#f3f1e9');}
-    const values:Record<string,string>={institution:snow?'#dee4e5':light==='night'?'#36414b':light==='dusk'?'#a89791':'#dedcd2',paper:snow?'#e3e7e8':palette?.[0]??m.land,roads:snow?'#c4cace':m.road,arteries:light==='night'?'#cea46d':'#d4b58b',greens:snow?'#d4dedb':palette?.[1]??m.park,forest:snow?'#b8c9c1':palette?.[1]??m.park,water:m.water,waterways:m.water,'toits-osm':m.stone};
+    for(const layer of ['lieux','rues-label'])this.map.setPaintProperty(layer,'text-halo-color',snow?'#343c40':'#2c383a');
+    const values:Record<string,string>={institution:snow?'#dee4e5':m.institution,paper:snow?'#e3e7e8':palette?.[0]??m.land,roads:snow?'#7f888e':m.road,arteries:m.artery,greens:snow?'#d4dedb':palette?.[1]??m.park,forest:snow?'#b8c9c1':palette?.[1]??m.park,water:m.water,waterways:m.water,'toits-osm':m.stone};
     if(enabled)for(const [id,field] of this.fields)this.map.setPaintProperty(id,field,values[id]);
   }
 }

@@ -1,4 +1,8 @@
 import {cityActivity} from './city-activity.ts';
+import {closeDrawer} from './fullscreen-view.ts';
+import {activityFeed,I,masthead,toolbar} from './ui/city-chrome.ts';
+import {h} from './ui/dom.ts';
+import './style.css';
 import './montreal.css';
 import {CityViews} from './city-views.ts';
 import {english,initializeLanguage,layerNames,locale,tr} from './language.ts';
@@ -9,8 +13,24 @@ import {mapFeedIds} from '../../shared/map-feeds.ts';
 import type {Entity,SourceRecord} from '../../shared/model.ts';
 import type {FeatureCollection,Feature} from 'geojson';
 
-initializeLanguage();
 const $=(id:string)=>document.getElementById(id)!;
+const ui=$('ui');
+const rail=toolbar('Outils de la carte',[
+  {id:'tool-search',icon:I.search,label:'Recherche',drawer:'search-drawer'},
+  {id:'cinema-layers',icon:I.layers,label:'Couches',drawer:'sidebar'},
+  {id:'tool-places',icon:I.places,label:'Secteurs et caméras',drawer:'places-drawer'},
+  {id:'tool-light',icon:I.moon,label:'Lumière',drawer:'light-drawer'},
+  {id:'photo-view',icon:'M4 10a8 8 0 1 1 1 7M4 5v5h5M12 7v5l3 2',label:'Voyage dans le temps'},
+  {id:'cinema-toggle',icon:I.film,label:'Plein écran'},
+  {id:'tool-views',icon:I.cog,label:'Vues de la carte',drawer:'views-drawer'},
+  {id:'about-open',icon:I.info,label:'À propos',drawer:'about-city'}
+]);
+ui.prepend(masthead(ui.dataset.title!,h('time',{id:'clock',class:'clock'}),h('span',{id:'local-date'}),h('span',{id:'weather'}),$('byline')),
+  rail,activityFeed('Activité en ville',h('ol',{id:'city-activity-list',class:'feed'}),matchMedia('(min-width:761px) and (min-height:520px)').matches));
+($('photo-view') as HTMLButtonElement).disabled=true;
+$('photo-view').setAttribute('aria-controls','time-dock');
+$('photo-view').setAttribute('aria-pressed','false');
+initializeLanguage();
 const live=new Live(), enabled=new Set(['bixi','territoires','feux-tous','panneaux-de-signalisation']), states=new Map<string,HTMLElement>();
 const rows=new Map<string,HTMLLabelElement>(), colors=new Map<string,string>();
 const feeds=new Set<string>(mapFeedIds), liveIds=new Set(['bixi','stm','travaux','meteo','airliners','marine']);
@@ -67,7 +87,7 @@ function findEntities(){
   if(!matches.length){list.append(text('small','Aucun résultat courant.'));return;}
   for(const e of matches){
     const button=document.createElement('button');button.textContent=e.label;
-    button.onclick=()=>{const box=document.getElementById(e.source) as HTMLInputElement;box.checked=true;void toggle(e.source,true);selected=e.id;scene.zoomDetail(e.lon,e.lat);inspectEntity(e);if(innerWidth<=740)collapse(true);};
+    button.onclick=()=>{const box=document.getElementById(e.source) as HTMLInputElement;box.checked=true;void toggle(e.source,true);selected=e.id;scene.zoomDetail(e.lon,e.lat);inspectEntity(e);closeDrawer();};
     list.append(button);
   }
 }
@@ -75,6 +95,13 @@ $('find-entity').oninput=findEntities;
 function state(id:string,value:string){const el=states.get(id);if(el)el.textContent=tr(value);}
 function refreshLive(){
   if(!scene)return;
+  const feeds=[...live.health.values()].filter(h=>h.state!=='dormant');
+  const healthy=feeds.filter(h=>h.state==='ok').length;
+  const status=$('feed-status');
+  status.className='status '+(!live.connected?'off':healthy<feeds.length?'warn':'ok');
+  status.querySelector('span')!.textContent=live.connected
+    ? healthy+' / '+feeds.length+(english?' feeds live':' flux en direct')
+    : (english?'Connecting to live feeds…':'Connexion aux flux…');
   if(followed){
     const bus=live.entities.get(followed);
     if(!bus||selected!==followed||(bus.expires&&bus.expires<Date.now()))followed='';
@@ -150,7 +177,7 @@ function panel(){
     const cat=groupFor(r.id,r.category);
     let section=groups.get(cat);
     if(!section){section=document.createElement('details');section.open=cat==='Mobilité en direct'||cat==='Maquette et territoire';section.append(text('summary',cat));groups.set(cat,section);$('layers').append(section);}
-    const label=document.createElement('label');label.className='row';label.title=r.limitations;
+    const label=document.createElement('label');label.className='ly';label.title=r.limitations;
     const box=document.createElement('input');box.type='checkbox';box.id=r.id;box.checked=enabled.has(r.id);box.onchange=()=>void toggle(r.id,box.checked);
     const color=({bixi:'#a44b2c',travaux:'#77529e',stm:'#157fa2',lod2:'#627c71','desserte-rues-isde':'#79538e','couverture-du-reseau-wifi-mtlwifi':'#177d77'} as Record<string,string>)[r.id]??hues[rows.size%hues.length];
     colors.set(r.id,color);
@@ -190,6 +217,7 @@ async function start(){
   }
   enabled.add('osm');panel();
   scene=new MontrealScene($('canvas'),f=>{
+    closeDrawer();
     const view=cityViews?.describe(f);
     if(view&&!(f.source==='living-motion'&&live.entities.has(f.properties.id))){selected='';display(view[0],view[1],view[2],view[3]);return;}
     const entity=live.entities.get(f.properties.id);
@@ -202,13 +230,18 @@ async function start(){
   });
   await scene.ready;
   scene.map.on('dragstart',()=>{followed='';});
-  cityActivity(live,scene.map);
+  cityActivity(live,scene.map,event=>{
+    closeDrawer();selected='';followed='';
+    const stamp=event.start&&event.end?tr('Du '+date.format(event.start)+' au '+date.format(event.end)):date.format(event.t);
+    display(event.source,String(english&&event.props.titleEn||event.title),String(english&&event.props.detailEn||event.detail||''),stamp);
+    const link=$('selection').querySelector('a');
+    if(link&&event.url)link.href=event.url;
+  });
   cityViews=new CityViews(scene.map,entries['eau-voirie'],live,()=>{
     photoRequest++;
     if(facades.checked){facades.checked=false;photos?.stop();$('facade-status').textContent='';}
     if(!$('time-dock').hidden)closeTime();
     selected='';followed='';$('detail').hidden=true;scene.clearPopup();
-    if(innerWidth<=740)collapse(true);
   },entity=>{
     followed='';selected=entity.id;inspectEntity(entity);
   });
@@ -223,7 +256,16 @@ async function start(){
   setInterval(()=>{for(const id of feeds)if(enabled.has(id))void toggle(id,true);},300000);
   setInterval(refreshLive,30000);
 }
-function updateClock(){const r=live.env.get('meteo');if(r){const w=r.value as {temp:number;station:string};$('weather').textContent=w.temp.toLocaleString(locale)+' °C';$('cinema-weather').textContent=$('weather').textContent+' · '+w.station;$('weather').title=w.station+' · '+date.format(r.t)+' · ECCC';}$('clock').textContent=time.format(Date.now())+' · Montréal';}
+const localDay=new Intl.DateTimeFormat(locale,{timeZone:'America/Toronto',weekday:'long',month:'long',day:'numeric'});
+function updateClock(){
+  const now=Date.now();$('clock').textContent=time.format(now);$('local-date').textContent=localDay.format(now);
+  const r=live.env.get('meteo');
+  if(r){
+    const w=r.value as {temp:number;station:string;condition?:string;conditionEn?:string};
+    $('weather').textContent=[w.temp.toLocaleString(locale)+' °C',(english?w.conditionEn:w.condition)||w.station].join(' · ');
+    $('weather').title=w.station+' · '+date.format(r.t)+' · ECCC';
+  }
+}
 $('district').onchange=()=>{
   const name=($('district') as HTMLSelectElement).value;
   if(!$('time-dock').hidden && photos?.districts().includes(name)){
@@ -235,7 +277,6 @@ $('district').onchange=()=>{
 $('downtown').onclick=()=>{($('district') as HTMLSelectElement).value='Ville-Marie';scene?.zoomDetail(-73.5681,45.5008);};
 $('home').onclick=()=>{($('district') as HTMLSelectElement).value='';scene?.home();};
 $('tilt').onclick=()=>scene?.tilt();
-$('about-open').onclick=()=>($('about-city') as HTMLDialogElement).showModal();
 const photoButton=$('photo-view') as HTMLButtonElement;
 const slider=$('time-slider') as HTMLInputElement;
 const sector=$('photo-sector') as HTMLSelectElement;
@@ -287,6 +328,9 @@ facades.onchange=async()=>{
   }catch{if(photoRequest===request){facades.checked=false;$('facade-status').textContent=tr('Catalogue photo indisponible. Cliquez pour réessayer.');}}
 };
 photoButton.onclick=async()=>{
+  if(!$('time-dock').hidden && document.querySelector('.drawer:not(.past):not([hidden])')){
+    closeDrawer();return;
+  }
   if(!$('time-dock').hidden){closeTime();return;}
   if(cityViews?.mode!=='surface')cityViews?.show('surface');
   cityViews?.stopTour();
@@ -310,7 +354,7 @@ photoButton.onclick=async()=>{
       const area=($('district') as HTMLSelectElement).value||'Ville-Marie';
       if(photos.districts().includes(area)){sector.value=area;photos.focus(area);}
     }
-    if(innerWidth<=740)collapse(true);
+    closeDrawer();
     slider.focus({preventScroll:true});
   }catch(e){console.error(e);$('message').textContent=tr('Catalogue photo indisponible. Cliquez pour réessayer.');}
   finally{photoButton.disabled=false;}
@@ -320,7 +364,5 @@ sector.onchange=()=>{if(sector.value)photos?.focus(sector.value);};
 $('time-close').onclick=closeTime;
 $('photo-retry').onclick=()=>photos?.retry();
 $('close').onclick=()=>{selected='';$('detail').hidden=true;};
-function collapse(value:boolean){$('sidebar').classList.toggle('collapsed',value);$('panel-toggle').setAttribute('aria-expanded',String(!value));requestAnimationFrame(()=>scene?.map.resize());}
-collapse(innerWidth<=740);$('panel-toggle').onclick=()=>collapse(!$('sidebar').classList.contains('collapsed'));
 updateClock();setInterval(updateClock,30000);
 start().catch(e=>{console.error(e);$('message').textContent=tr('Impossible de charger la carte. Vérifiez le serveur local et WebGL 2, puis rechargez.');});

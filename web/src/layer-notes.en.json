@@ -53,7 +53,7 @@
   "aqhi": "Québec does not publish federal observed AQHI readings. Montréal air quality readings are available through RSQA.",
   "aqhi-previsions": "First available forecast for the next 24 hours by station, subject to regional availability.",
   "radar": "GeoMet precipitation radar at the time of viewing, refreshed every six minutes.",
-  "alertes-cap": "Regional ECCC weather warnings. The marker identifies the forecast region.",
+  "alertes-cap": "ECCC alert areas overlapping the Montréal region. Each notice expires at the published time.",
   "jetee": "Water level relative to chart datum, with observation time and revision status.",
   "exo": "Regional service coverage depends on available feeds and access terms.",
   "port": "Port calls require permission. Vessel positions require a separate AIS source.",

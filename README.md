@@ -26,7 +26,9 @@ Open the [English map](http://localhost:8787/?lang=en) or the [French map](http:
 
 ![Full-screen view across the St. Lawrence towards Old Montréal with AIS ships alongside the quays](docs/media/montreal-harbour.png)
 
-[Open the Old Port in full screen](http://localhost:8787/?lang=en&cinema=1#vue=harbour,-73.55030,45.50750,14.85,66,-46). The upper left shows Montréal time, date and the latest available temperature. Open **Layers** to filter the map while keeping the waterfront in view. **Exit** returns to the atlas.
+[Open the Old Port in full screen](http://localhost:8787/?lang=en&cinema=1#vue=harbour,-73.55030,45.50750,14.85,66,-46). The upper left shows Montréal time, date and the latest available temperature. Open **Layers** to filter the map while keeping the waterfront in view. **Places and cameras** opens the area selector, tours and saved cameras. The moon controls lighting using Montréal’s current sunlight or a day, dusk or night preview. The history icon opens the photographic surveys.
+
+**City activity** lists scheduled street closures and lane restrictions, Québec 511 roadworks, municipal notices, regional weather alerts and recent air-quality readings alongside BIXI and marine observations. Select an entry to see its source and location when available.
 
 Choose **Find a vessel** to visit a commercial vessel. Open Waters supplies AIS positions once a minute. Reports expire after ten minutes, and a ship tied up at the quay can stay in the same spot. The ARTM ferry layer shows both directions of six seasonal routes and nine dock records for 2026. The Old Port camera also shows the latest available water level at Pier No. 1. [Open Waters AIS](https://openwaters.io/ais/) · [ARTM ferry network](https://donnees.artm.quebec/catalogue/dataset/reseaux-de-transport-en-commun-artm)
 

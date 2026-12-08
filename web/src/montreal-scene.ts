@@ -1,5 +1,6 @@
 import {english,tr} from './language.ts';
 import {streetSign} from './street-signs.ts';
+import {materials} from './harbour-light.ts';
 import { Map as CityMap, NavigationControl, ScaleControl, setWorkerUrl, Popup } from 'maplibre-gl';
 import type { FilterSpecification, LayerSpecification, MapGeoJSONFeature, GeoJSONSource, RasterTileSource, StyleSpecification } from 'maplibre-gl';
 import type {Feature,FeatureCollection} from 'geojson';
@@ -13,26 +14,26 @@ export type Entry = {id:string;minzoom:number;maxzoom:number;count:number;geomet
 const area:[number,number,number,number]=[BOUNDS.west,BOUNDS.south,BOUNDS.east,BOUNDS.north];
 const font=['Noto Sans Regular'];
 const base='osm';
-const palette={water:'#a9cfdf',land:'#f1eee6',wood:'#b7cdb0',park:'#c6d9bc',road:'#fffdf8',ink:'#415657'};
+const palette=materials.day;
 const vector=(key:string,minzoom:number,maxzoom:number)=>({
   type:'vector' as const, tiles:[location.origin+'/atlas/'+key+'/{z}/{x}/{y}.pbf'],minzoom,maxzoom,bounds:area
 });
 function basemap(): StyleSpecification {
   const layers:LayerSpecification[]=[
     {id:'paper',type:'background',paint:{'background-color':palette.land}},
-    {id:'forest',source:base,'source-layer':'landcover',type:'fill',filter:['in','class','wood','grass'],paint:{'fill-color':palette.wood,'fill-opacity':.65}},
+    {id:'forest',source:base,'source-layer':'landcover',type:'fill',filter:['in','class','wood','grass'],paint:{'fill-color':palette.park,'fill-opacity':.65}},
     {id:'greens',source:base,'source-layer':'park',type:'fill',paint:{'fill-color':palette.park}},
-    {id:'institution',source:base,'source-layer':'landuse',type:'fill',filter:['in','class','school','hospital','university','industrial'],paint:{'fill-color':'#dfdcd4','fill-opacity':.6}},
+    {id:'institution',source:base,'source-layer':'landuse',type:'fill',filter:['in','class','school','hospital','university','industrial'],paint:{'fill-color':palette.institution,'fill-opacity':.6}},
     {id:'water',source:base,'source-layer':'water',type:'fill',paint:{'fill-color':palette.water}},
     {id:'waterways',source:base,'source-layer':'waterway',type:'line',paint:{'line-color':palette.water,'line-width':1.7}},
     {id:'roads',source:base,'source-layer':'transportation',type:'line',filter:['!in','class','rail','ferry','transit','aerialway'],paint:{'line-color':palette.road,'line-width':['interpolate',['linear'],['zoom'],8,.25,13,1.5,16,7]}},
-    {id:'arteries',source:base,'source-layer':'transportation',type:'line',filter:['in','class','motorway','trunk','primary'],paint:{'line-color':'#d8b882','line-width':['interpolate',['linear'],['zoom'],8,.75,13,2.4,16,8]}},
+    {id:'arteries',source:base,'source-layer':'transportation',type:'line',filter:['in','class','motorway','trunk','primary'],paint:{'line-color':palette.artery,'line-width':['interpolate',['linear'],['zoom'],8,.75,13,2.4,16,8]}},
     {id:'rail',source:base,'source-layer':'transportation',type:'line',filter:['==','class','rail'],paint:{'line-color':'#84908d','line-dasharray':[2,2],'line-width':1}},
     {id:'toits-osm',source:base,'source-layer':'building',type:'fill-extrusion',minzoom:13,
-      paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],8],0,'#d9d1bf',50,'#c4c6bf',150,'#99aeb0'],
+      paint:{'fill-extrusion-color':palette.stone,
       'fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.97}},
-    {id:'rues-label',filter:['!=','class','ferry'],source:base,'source-layer':'transportation_name',type:'symbol',minzoom:13,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:fr'],['get','name']],'text-font':font,'text-size':11,'text-max-angle':32},paint:{'text-color':'#59615c','text-halo-color':'#fffdf8','text-halo-width':1.5}},
-    {id:'lieux',source:base,'source-layer':'place',type:'symbol',layout:{'text-field':['coalesce',['get','name:fr'],['get','name']],'text-font':font,'text-size':['interpolate',['linear'],['zoom'],8,11,13,16],'symbol-sort-key':['coalesce',['get','rank'],12]},paint:{'text-color':palette.ink,'text-halo-color':'#f7f6f0','text-halo-width':1.8}},
+    {id:'rues-label',filter:['!=','class','ferry'],source:base,'source-layer':'transportation_name',type:'symbol',minzoom:13,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:fr'],['get','name']],'text-font':font,'text-size':10.5,'text-max-angle':32},paint:{'text-color':'#e7e4dd','text-halo-color':'#2c383a','text-halo-width':1.05}},
+    {id:'lieux',source:base,'source-layer':'place',type:'symbol',layout:{'text-field':['coalesce',['get','name:fr'],['get','name']],'text-font':font,'text-size':['interpolate',['linear'],['zoom'],8,11,13,15],'symbol-sort-key':['coalesce',['get','rank'],12]},paint:{'text-color':'#f7f0e5','text-halo-color':'#2c383a','text-halo-width':1.3}},
   ];
   return {version:8,glyphs:location.origin+'/glyphs/{fontstack}/{range}.pbf',sources:{osm:{...vector(base,7,14),attribution:'<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},layers};
 }
@@ -55,7 +56,12 @@ export class MontrealScene {
   constructor(host:HTMLElement, private selected:(f:MapGeoJSONFeature)=>void){
     this.map=new CityMap({container:host,style:basemap(),bounds:area,fitBoundsOptions:{padding:25},
       maxBounds:[[-74.22,45.23],[-73.22,45.87]],locale:english?undefined:{'NavigationControl.ZoomIn':'Zoom avant','NavigationControl.ZoomOut':'Zoom arrière','NavigationControl.ResetBearing':'Orienter vers le nord'},maxZoom:19,minZoom:7,attributionControl:{compact:true},maxPitch:70});
-    this.ready=new Promise(resolve=>this.map.once('load',()=>resolve()));
+    this.ready=new Promise(resolve=>this.map.once('load',()=>{
+      if(matchMedia('(max-width:760px)').matches){
+        host.querySelector<HTMLElement>('.maplibregl-compact-show > summary')?.click();
+      }
+      resolve();
+    }));
     this.map.addControl(new NavigationControl({visualizePitch:true}),'top-right');
     this.map.addControl(new ScaleControl({unit:'metric'}),'bottom-left');
     this.map.on('click',e=>{
@@ -87,7 +93,7 @@ export class MontrealScene {
     let layer:LayerSpecification;
     if(id==='arrets'||id==='feux'){
       this.map.addImage(id,streetSign(id),{pixelRatio:2});
-      layer={...common,id,type:'symbol',layout:{'icon-image':id,'icon-size':['interpolate',['linear'],['zoom'],8,.32,14,.55,17,1],'icon-padding':1,'icon-ignore-placement':true}};
+      layer={...common,id,type:'symbol',layout:{'icon-image':id,'icon-size':['interpolate',['linear'],['zoom'],8,.22,14,.36,17,1],'icon-padding':1,'icon-ignore-placement':true},paint:{'icon-opacity':['interpolate',['linear'],['zoom'],12,.62,16,1]}};
     } else if(kind==='Polygon' && id==='lod2'){
       layer={...common,id,type:'fill-extrusion',paint:{'fill-extrusion-color':'#a7b8b3','fill-extrusion-height':['get','height'],'fill-extrusion-opacity':.98}};
     } else if(id==='territoire'){

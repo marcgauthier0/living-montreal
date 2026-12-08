@@ -1,4 +1,9 @@
 {
+  "Lumière": "Light",
+  "Éclairage de la carte": "Map lighting",
+  "Heure actuelle de Montréal": "Current Montréal time",
+  "Jour": "Day",
+  "Nuit": "Night",
   "Ambiance de surface": "Surface appearance",
   "Couleurs habituelles": "Normal colours",
   "Printemps": "Spring",
@@ -156,5 +161,10 @@
   "Activité en ville": "City activity",
   "Façades photographiées · 2020": "Photographed façades · 2020",
   "Sillages et traces observés · 10 min": "Observed vessel and vehicle trails · 10 min",
-  "Voitures simulées sur les rues": "Simulated cars on city streets"
+  "Voitures simulées sur les rues": "Simulated cars on city streets",
+  "Outils de la carte": "Map tools",
+  "Recherche": "Search",
+  "Secteurs et caméras": "Places and cameras",
+  "Vues de la carte": "Map views",
+  "Fermer le panneau": "Close panel"
 }

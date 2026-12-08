@@ -3,7 +3,7 @@ import { defineAdapter } from '../../../server/src/core/adapter.ts';
 interface Report {
   timestamp: { fr: string };
   temperature?: { value: { fr: number } };
-  condition?: { fr: string };
+  condition?: { fr: string; en?:string };
   station?: { value: { fr: string }; lat?:{en:string}; lon?:{en:string} };
 }
 export default defineAdapter({
@@ -19,7 +19,7 @@ export default defineAdapter({
       if (!v || !/^\d+(\.\d+)?[NSEW]$/.test(v)) return undefined;
       return Number.parseFloat(v) * (/[SW]$/.test(v) ? -1 : 1);
     };
-    ctx.env('meteo', { temp, condition: report.condition?.fr, station: report.station?.value.fr,
+    ctx.env('meteo', { temp, condition: report.condition?.fr, conditionEn:report.condition?.en, station: report.station?.value.fr,
       lat:signed(report.station?.lat?.en),lon:signed(report.station?.lon?.en) }, t, 'observed');
   },
 });

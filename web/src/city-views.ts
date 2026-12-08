@@ -70,9 +70,16 @@ export class CityViews {
     map.on('remove',()=>clearInterval(tideTimer));
     const season=byId('surface-season') as HTMLSelectElement;
     this.light=new HarbourLight(map);
+    const lighting=byId('light-mode') as HTMLSelectElement;
+    lighting.onchange=()=>{
+      const choice=lighting.value;
+      if(!['living','harbour','surface','night','dusk'].includes(this.mode))this.show('living');
+      lighting.value=choice;
+      this.syncLight();
+    };
     this.syncLight=()=>{
       const wx=live.env.get('meteo');
-      this.light.set(this.mode,season.value,String((wx?.value as {condition?:string})?.condition??''),wx?.t??0);
+      this.light.set(this.mode,season.value,String((wx?.value as {condition?:string})?.condition??''),wx?.t??0,lighting.value);
     };
     live.onEnv.push(this.syncLight);
     season.onchange=()=>{
@@ -197,6 +204,10 @@ export class CityViews {
     if(this.mode==='history')this.history.close();
     if(this.motion())this.living.close();
     this.mode=mode;this.select.value=mode;
+    const lighting=byId('light-mode') as HTMLSelectElement;
+    if(mode==='dusk'||mode==='harbour')lighting.value='dusk';
+    if(mode==='night')lighting.value='night';
+    if(mode==='living')lighting.value='auto';
     this.mount(mode);this.updateLayers();this.updateSurface();
     if(this.map.getLayer('view-tracks'))this.map.setPaintProperty('view-tracks','line-opacity',mode==='living'?.42:1);
     byId('living-status').hidden=!this.motion();
@@ -216,7 +227,10 @@ export class CityViews {
     if(mode==='history')void this.history.open();
     if(focus&&mode==='harbour')this.map.jumpTo({center:[-73.5503,45.5075],zoom:14.85,pitch:66,bearing:-46});
     if(focus&&mode==='future')this.map.fitBounds([[-73.60,45.56],[-73.555,45.613]],{padding:55,duration:650});
-    if(focus&&mode==='living')this.map.jumpTo({center:[-73.5707,45.5052],zoom:14.3,pitch:52,bearing:-26});
+    if(focus&&mode==='living'){
+      const phone=this.map.getContainer().clientWidth<=760;
+      this.map.jumpTo({center:[-73.5554,45.5025],zoom:phone?13.85:14.1,pitch:54,bearing:-35});
+    }
     if(focus&&mode==='metro')this.map.fitBounds([[-73.73,45.435],[-73.51,45.616]],{padding:50,duration:650});
       if(focus&&this.map.getZoom()<12&&(mode==='water'||mode==='wire'))this.map.easeTo({center:[-73.572,45.508],zoom:14.6,pitch:32,duration:650});
   }

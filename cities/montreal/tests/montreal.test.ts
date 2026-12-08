@@ -7,6 +7,8 @@ import { atlas } from '../../../server/src/core/atlas.ts';
 import { loadAdapters, loadRegistry } from '../../../server/src/core/load.ts';
 import type { AdapterContext } from '../../../server/src/core/adapter.ts';
 import stm from '../adapters/stm.ts';
+import travaux from '../adapters/travaux.ts';
+import {mapFeed} from '../../../server/src/core/map-feeds.ts';
 import type {SurveyIndex} from '../../../shared/photo-surveys.ts';
 import {CITY} from '../../../shared/city.ts';
 import type {FeatureCollection} from 'geojson';
@@ -17,6 +19,22 @@ import airliners from '../adapters/airliners.ts';
 import {vessels} from '../adapters/marine.ts';
 
 describe('Montréal', () => {
+  it('joins each published street impact to its valid local permit',async()=>{
+    const now=Date.now(),date=(offset:number)=>new Date(now+offset).toISOString();
+    const permits='id,permit_permit_id,longitude,latitude,duration_start_date,duration_end_date\n'+
+      ['current,100,-73.57,45.51,'+date(-86400000)+','+date(86400000),'expired,101,-73.57,45.51,'+date(-86400000)+','+date(-5000)].join('\n');
+    const impacts='id_request,streetimpacttype,name\ncurrent,Rue barrée,Rue A\ncurrent,Voie de stationnement obstruée,Rue B\nexpired,Rue barrée,Rue C';
+    const setEvents=vi.fn();
+    await travaux.poll({text:async(url:string)=>url.includes('/impacts-')?impacts:permits,setEntities:vi.fn(),setEvents} as unknown as AdapterContext);
+    expect(setEvents.mock.calls[0][0]).toMatchObject([{kind:'road-closure',basis:'scheduled',props:{titleEn:'Scheduled street closure · Rue A'}},{kind:'traffic',basis:'scheduled'}]);
+  });
+  it('keeps a bilingual ECCC warning until its published expiry',async()=>{
+    const now=Date.now();
+    const warning={alert_name_fr:'Avertissement',alert_name_en:'Warning',alert_type:'warning',publication_datetime:new Date(now-60000).toISOString()};
+    const features=[-60000,60000].map(offset=>({id:String(offset),properties:{...warning,expiration_datetime:new Date(now+offset).toISOString()},geometry:{type:'Point',coordinates:[-73.57,45.51]}}));
+    const feed=await mapFeed('alertes-cap',loadRegistry(),{json:vi.fn().mockResolvedValue({features}),text:vi.fn()});
+    expect(feed.features.map(f=>f.properties?.activity)).toMatchObject([{kind:'weather-alert',severity:2,props:{titleEn:'Warning'}}]);
+  });
   it('credits the local city and keeps the published source counts in sync',()=>{
     const records=loadRegistry(),readme=readFileSync('README.fr.md','utf8');
     const english=readFileSync('README.md','utf8');
@@ -112,7 +130,7 @@ describe('Montréal', () => {
   });
   it('limits the live sources to the published Montréal adapters', async () => {
     const adapters = await loadAdapters();
-    expect(adapters.map(a => a.id).sort()).toEqual(['airliners','bixi','marine', 'meteo', 'stm', 'travaux']);
+    expect(adapters.map(a => a.id).sort()).toEqual(['airliners','alertes-cap','avis-alertes','bixi','marine','meteo','rsqa-indice-qualite-air','stm','travaux','travaux-routiers']);
     expect(loadRegistry().map(r => r.id)).toContain('jetee');
   });
   it('includes all boroughs and linked cities in the layer catalogue and navigation', () => {
