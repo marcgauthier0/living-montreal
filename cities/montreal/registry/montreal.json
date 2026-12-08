@@ -272,5 +272,29 @@
     },
     "limitations": "Sélection d’indicatifs de compagnies aériennes. Les observations expirent après quatre minutes. La couverture varie.",
     "class": "near-real-time"
+  },
+  {
+    "id": "marine",
+    "name": "Navires commerciaux du Saint-Laurent · AIS",
+    "provider": "Open Waters AIS",
+    "category": "Port et aviation",
+    "docs": "https://openwaters.io/ais/",
+    "endpoint": "https://ais.openwaters.io/v1/vessels?bbox=45.38,-73.93,45.72,-73.43&max_age=10m&kind=vessel",
+    "dataType": "GeoJSON AIS",
+    "coverage": "Fleuve Saint-Laurent et secteur portuaire de Montréal",
+    "auth": "Accès personnel sans clé",
+    "pricing": "Usage personnel selon les conditions Open Waters",
+    "rateLimit": "Une requête groupée par minute et par serveur",
+    "updateFrequency": "60 secondes",
+    "observedLatency": null,
+    "license": "Conditions Open Waters et licences des sources",
+    "status": "integrated",
+    "adapter": "marine",
+    "tested": {
+      "at": "2026-12-08",
+      "result": "40 signalements reçus dans la requête de vérification."
+    },
+    "limitations": "Couverture selon les récepteurs. Les positions expirent dix minutes après le signalement. Les dimensions absentes sont représentées par un modèle de classe.",
+    "class": "near-real-time"
   }
 ]

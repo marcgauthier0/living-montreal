@@ -24,6 +24,14 @@ Ouvrez [Montréal vivant](http://localhost:8787). Le dépôt inclut le fond de c
 
 ## Regarder Montréal bouger
 
+![Le Vieux-Port en plein écran avec les navires AIS sur le fleuve et l’heure de Montréal](docs/media/montreal-harbour.png)
+
+[Ouvrir le Vieux-Port en plein écran](http://localhost:8787/?lang=fr&cinema=1#vue=harbour,-73.55030,45.50750,14.85,66,-46). L’heure de Montréal, la date et la dernière température disponible apparaissent en haut à gauche. **Couches** ouvre les filtres par-dessus la carte. **Quitter** ramène à l’atlas.
+
+Cliquez sur **Voir un navire** pour visiter un bateau commercial. La carte consulte Open Waters AIS chaque minute et retire les positions après dix minutes. Un cargo à quai peut rester sur place. La couche des navettes ARTM montre les deux directions de six lignes saisonnières et neuf points d’accostage pour 2026. La vue du Vieux-Port affiche aussi le dernier niveau disponible à la Jetée nº 1. [Open Waters AIS](https://openwaters.io/ais/) · [Réseau fluvial de l’ARTM](https://donnees.artm.quebec/catalogue/dataset/reseaux-de-transport-en-commun-artm)
+
+En vue **Living**, la lumière suit le soleil de Montréal. Essayez **Crépuscule**, **Montréal de nuit** ou **Neige** dans les options de caméra. À l’échelle de la rue, vous pouvez activer les façades photographiées dans les secteurs couverts en 2020. Les filtres de mouvement permettent aussi d’afficher les traces observées ou d’ajouter des voitures simulées. [Comparaison avec Living Boston](docs/living-boston-montreal.md)
+
 ![Le métro en mouvement au centre-ville de Montréal](docs/media/living-montreal.png)
 
 La carte s’ouvre en vue **Living** au-dessus du centre-ville. Les rames suivent les parcours, les arrêts et les horaires STM du jour à Montréal, incluant les exceptions de service. Les avions commerciaux et les autobus STM avec une clé utilisent les positions observées. Les points roses signalent une variation du nombre de vélos disponibles à une station BIXI.
@@ -84,7 +92,7 @@ Ouvrez cette rubrique dans **Couches de données**, puis cliquez sur la carte po
 La desserte Internet et les conduites associées aux rues décrivent les services du secteur. Les plans détaillés des conduits souterrains d’énergie et de télécommunications relèvent de la CSEM. [Services de la CSEM](https://csem.qc.ca/commission-des-services-electriques-de-montreal/services-aux-utilisateurs/)
 
 <!-- sources:start -->
-**80 sources recensées**, dont **71 intégrées ou disponibles sur demande**. Le [catalogue de Montréal](cities/montreal/DATA_SOURCES.md) précise le fournisseur, les droits et la couverture de chaque source.
+**82 sources recensées**, dont **73 intégrées ou disponibles sur demande**. Le [catalogue de Montréal](cities/montreal/DATA_SOURCES.md) précise le fournisseur, les droits et la couverture de chaque source.
 <!-- sources:end -->
 
 ## Développement

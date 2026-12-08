@@ -143,5 +143,15 @@
   "Station projetée · secteur approximatif, selon la STM.": "Planned station area, approximate location according to the STM.",
   "Secteurs du prolongement de la ligne bleue": "Blue line extension station areas",
   "Living · Montréal en mouvement": "Living · Montréal in motion",
-  "Métro selon l’horaire STM. Avions et autobus aux positions reçues, avec transition entre relevés. Les points roses indiquent une variation à une station BIXI.": "Metro trains follow the STM timetable. Aircraft and buses transition between reported positions. Pink dots mark changes in bike availability at BIXI stations."
+  "Métro selon l’horaire STM. Avions et autobus aux positions reçues, avec transition entre relevés. Les points roses indiquent une variation à une station BIXI.": "Metro trains follow the STM timetable. Aircraft and buses transition between reported positions. Pink dots mark changes in bike availability at BIXI stations.",
+  "Vieux-Port au crépuscule": "Old Port at dusk",
+  "Lumière du soir en aperçu · positions AIS reçues sur le Saint-Laurent.": "Evening light preview · reported vessel positions on the St. Lawrence.",
+  "Voir un navire": "Find a vessel",
+  "Suivre ce navire": "Follow this vessel",
+  "Suivre cet avion": "Follow this aircraft",
+  "Mouvements de la ville": "City movement",
+  "Activité en ville": "City activity",
+  "Façades photographiées · 2020": "Photographed façades · 2020",
+  "Sillages et traces observés · 10 min": "Observed vessel and vehicle trails · 10 min",
+  "Voitures simulées sur les rues": "Simulated cars on city streets"
 }

@@ -16,6 +16,7 @@
 | [Road disruptions (CIFS)](https://www.donneesquebec.ca/recherche/dataset/vmtl-entraves-circulation) | Ville de Montréal | unavailable | Voir fiche du fournisseur | The catalogued CIFS service returned HTTP 404. Municipal street work permits are a separate layer. |
 | [Administrative boundaries](https://donnees.montreal.ca/dataset/limites-administratives-agglomeration) | Ville de Montréal | baked | CC BY 4.0 | Boundaries of the 19 boroughs and 15 linked municipalities. |
 | [Commercial flights · ADS-B positions](https://www.adsb.lol/docs/open-data/api/) | adsb.lol | integrated | ODbL 1.0 | Selected airline callsigns within 18 nautical miles of Montréal. Observations expire after four minutes; coverage varies. |
+| [Commercial vessels · St. Lawrence AIS](https://openwaters.io/ais/) | Open Waters AIS | integrated | Conditions Open Waters et licences des sources | Positions from regional AIS receivers expire after ten minutes. Vessel dimensions default to class models when unavailable. |
 | [Traffic signals](https://donnees.montreal.ca/dataset/feux-tous) | Ville de Montréal | baked | CC BY 4.0 | Signal locations. Timing and phases are unavailable. |
 | [Cycle network](https://donnees.montreal.ca/dataset/pistes-cyclables) | Ville de Montréal | baked | CC BY 4.0 | Cycle routes by infrastructure type and season. |
 | [Express bike network (REV)](https://donnees.montreal.ca/dataset/reseau-express-velo) | Ville de Montréal | baked | CC BY 4.0 | Express bike routes by project status. |
@@ -84,3 +85,4 @@
 | [Metro routes and stations](https://donnees.artm.quebec/catalogue/dataset/stm-horaires-planifies-et-trajets-des-bus-et-du-metro) | Société de transport de Montréal | baked | CC BY 4.0 | Scheduled service routes. Train positions and tunnel depths are unknown. |
 | [Mapped underground water features](https://www.openstreetmap.org/copyright) | Contributeurs OpenStreetMap | baked | ODbL 1.0 | Partial volunteer mapping. Depths are unknown. |
 | [Blue line extension](https://www.stm.info/salle-de-presse/communiques-et-nouvelles/les-femmes-et-les-communautes-seront-honorees-sur-le-futur-troncon-de-la-ligne-bleue) | Société de transport de Montréal | baked | Faits du communiqué STM · repères géographiques du projet | Approximate areas of five future stations announced by the STM. |
+| [River shuttles · 2026 routes and docks](https://donnees.artm.quebec/catalogue/dataset/reseaux-de-transport-en-commun-artm) | ARTM | baked | CC BY 4.0 | Seasonal route alignments and docks for 2026. Route details include published operating dates. |

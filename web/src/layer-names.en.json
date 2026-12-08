@@ -78,5 +78,7 @@
   "metro-stm": "Metro routes and stations",
   "hydro-osm": "Mapped underground water features",
   "projet-ligne-bleue": "Blue line extension",
-  "airliners": "Commercial flights · ADS-B positions"
+  "airliners": "Commercial flights · ADS-B positions",
+  "marine": "Commercial vessels · St. Lawrence AIS",
+  "navettes-artm": "River shuttles · 2026 routes and docks"
 }

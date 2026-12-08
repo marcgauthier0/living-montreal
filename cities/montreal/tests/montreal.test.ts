@@ -14,6 +14,7 @@ import enNames from '../../../web/src/layer-names.en.json';
 import enNotes from '../../../web/src/layer-notes.en.json';
 import {MetroClock,type Schedule} from '../../../web/src/metro-clock.ts';
 import airliners from '../adapters/airliners.ts';
+import {vessels} from '../adapters/marine.ts';
 
 describe('Montréal', () => {
   it('credits the local city and keeps the published source counts in sync',()=>{
@@ -48,6 +49,23 @@ describe('Montréal', () => {
     const setEntities=vi.fn();
     await airliners.poll({json:async()=>({now,ac:[{...fix,flight:'ACA123'},{...fix,flight:'CXXXX'},{...fix,flight:'ACA456',seen_pos:90}]}),setEntities} as unknown as AdapterContext);
     expect(setEntities.mock.calls[0][0]).toMatchObject([{id:'airliners:ACA123',basis:'observed',t:now-2000}]);
+  });
+  it('keeps only the latest recent commercial AIS fix inside the local waters',()=>{
+    const now=Date.parse('2026-12-08T13:00:00Z');
+    const base={mmsi:'316000001',seen:now-1000,type:52,name:'TUG',sog:2,cog:180,heading:511};
+    const reports=[base,{...base,seen:now-5000},{...base,mmsi:'316000002',type:37},
+      {...base,mmsi:'316000003',seen:now-600001},{...base,mmsi:'316000004',seen:now+60000}];
+    const features=reports.map(properties=>({type:'Feature' as const,properties,geometry:{type:'Point' as const,coordinates:[-73.55,45.5]}}));
+    features.push({...features[0],geometry:{type:'Point',coordinates:[-71.05,42.36]}});
+    expect(vessels({type:'FeatureCollection',features},now)).toMatchObject([{id:'marine:316000001',t:now-1000,heading:180,props:{class:'tug'}}]);
+  });
+  it('includes both directions of six 2026 ARTM ferry routes and nine dock records',()=>{
+    const data:FeatureCollection=JSON.parse(readFileSync('cities/montreal/static/views/navettes-artm.geojson','utf8'));
+    const routes=data.features.filter(f=>f.geometry.type==='MultiLineString');
+    expect(routes).toHaveLength(12);
+    expect(new Set(routes.map(f=>f.properties?.name)).size).toBe(6);
+    for(const f of routes)if(f.geometry.type==='MultiLineString')expect(f.geometry.coordinates[0].length).toBeGreaterThan(1);
+    expect(data.features.filter(f=>f.geometry.type==='Point')).toHaveLength(9);
   });
   it('keeps scheduled metro routes, planned stations and covered waterways distinct',()=>{
     const read=(name:string):FeatureCollection=>JSON.parse(readFileSync('cities/montreal/static/views/'+name+'.geojson','utf8'));
@@ -94,7 +112,7 @@ describe('Montréal', () => {
   });
   it('limits the live sources to the published Montréal adapters', async () => {
     const adapters = await loadAdapters();
-    expect(adapters.map(a => a.id).sort()).toEqual(['airliners','bixi', 'meteo', 'stm', 'travaux']);
+    expect(adapters.map(a => a.id).sort()).toEqual(['airliners','bixi','marine', 'meteo', 'stm', 'travaux']);
     expect(loadRegistry().map(r => r.id)).toContain('jetee');
   });
   it('includes all boroughs and linked cities in the layer catalogue and navigation', () => {

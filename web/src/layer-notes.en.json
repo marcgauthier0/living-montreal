@@ -78,5 +78,7 @@
   "metro-stm": "Scheduled service routes. Train positions and tunnel depths are unknown.",
   "hydro-osm": "Partial volunteer mapping. Depths are unknown.",
   "projet-ligne-bleue": "Approximate areas of five future stations announced by the STM.",
-  "airliners": "Selected airline callsigns within 18 nautical miles of Montréal. Observations expire after four minutes; coverage varies."
+  "airliners": "Selected airline callsigns within 18 nautical miles of Montréal. Observations expire after four minutes; coverage varies.",
+  "marine": "Positions from regional AIS receivers expire after ten minutes. Vessel dimensions default to class models when unavailable.",
+  "navettes-artm": "Seasonal route alignments and docks for 2026. Route details include published operating dates."
 }

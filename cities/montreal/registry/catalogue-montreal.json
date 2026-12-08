@@ -1562,5 +1562,28 @@
       "result": "Cinq repères de secteur vérifiés contre les lieux annoncés."
     },
     "class": "scheduled"
+  },
+  {
+    "dataType": "GeoJSON",
+    "status": "baked",
+    "auth": "Catalogue public",
+    "pricing": "Données ouvertes",
+    "rateLimit": "Archives locales",
+    "updateFrequency": "À chaque reconstruction",
+    "observedLatency": null,
+    "id": "navettes-artm",
+    "name": "Navettes fluviales · parcours et quais 2026",
+    "provider": "ARTM",
+    "category": "Transport collectif",
+    "docs": "https://donnees.artm.quebec/catalogue/dataset/reseaux-de-transport-en-commun-artm",
+    "endpoint": "https://donnees.artm.quebec/catalogue/dataset/2dd152cb-bec3-4086-94a4-780d3ccd1b0f/resource/66bf89ba-b9c0-427b-8360-31e36e843bc8/download/reseau_navette_trace_2026.geojson",
+    "license": "CC BY 4.0",
+    "coverage": "Fleuve Saint-Laurent, de Montréal à Varennes",
+    "limitations": "Tracés et quais de la saison 2026. Les dates de service figurent sur les tracés.",
+    "tested": {
+      "at": "2026-12-08",
+      "result": "12 tracés directionnels pour six lignes et 9 points d’accostage vérifiés."
+    },
+    "class": "scheduled"
   }
 ]

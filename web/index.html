@@ -10,26 +10,33 @@
 <div id="panel-content"><label class="field">Territoire<select id="district"><option value="">Toute l’agglomération</option></select></label>
 <div class="views"><button id="downtown">Centre-ville en 3D</button><button id="tilt">Vue inclinée</button></div>
 <label class="field view-field">Vue de la carte<select id="view-mode" disabled>
-<option value="living">Living · Montréal en mouvement</option><option value="surface">Surface · maquette 3D</option><option value="metro">Métro en rayons X</option><option value="water">Sous les rues · aqueduc et égouts</option>
+<option value="living">Living · Montréal en mouvement</option><option value="harbour">Vieux-Port au crépuscule</option><option value="surface">Surface · maquette 3D</option><option value="metro">Métro en rayons X</option><option value="water">Sous les rues · aqueduc et égouts</option>
 <option value="wire">Maquette filaire</option><option value="night">Montréal de nuit</option><option value="dusk">Crépuscule</option>
 <option value="future">Projets de transport</option><option value="history">Trajets enregistrés</option></select></label>
 <details id="camera-options"><summary>Caméras et visites</summary>
 <select id="view-place" aria-label="Point de vue"><option value="">Choisir un point de vue…</option></select>
 <label class="camera-check"><input type="checkbox" id="view-names" checked> Noms des lieux et des stations</label>
 <label class="field">Ambiance de surface<select id="surface-season"><option value="">Couleurs habituelles</option><option value="spring">Printemps</option><option value="summer">Été</option><option value="autumn">Automne</option><option value="snow">Neige</option><option value="rain">Pluie</option><option value="fog">Brume</option></select></label>
+<label class="camera-check"><input type="checkbox" id="living-photos"> Façades photographiées · 2020</label><small id="facade-status" role="status"></small>
 <div class="view-tools"><button id="view-tour">Visite automatique</button><button id="view-full">Plein écran</button>
 <button id="view-save">Enregistrer la vue</button><button id="view-recall" disabled>Rappeler la vue</button><button id="view-share">Copier le lien de la vue</button></div>
 <small id="view-feedback" role="status"></small></details>
 <button id="photo-view" class="photo-view" aria-pressed="false" aria-controls="time-dock" disabled>Voyage dans le temps</button>
+<details><summary>Mouvements de la ville</summary><div id="motion-filters"></div><label class="camera-check"><input id="motion-trails" type="checkbox"> Sillages et traces observés · 10 min</label><label class="camera-check"><input id="preview-cars" type="checkbox"> Voitures simulées sur les rues</label></details>
 <h2>Couches de données</h2><input id="filter" type="search" aria-label="Filtrer les sources" placeholder="Rechercher une source…">
 <div id="layers" aria-label="Couches de la carte"></div>
 <details id="entity-search"><summary>Trouver une station, un permis ou un bus</summary><input id="find-entity" type="search" aria-label="Nom, adresse ou identifiant" placeholder="Nom, adresse ou identifiant…"><div id="matches"></div></details>
 <details id="reference"><summary>Autres sources du catalogue</summary><div id="links"></div></details>
 </div></aside>
 <section id="map" aria-label="Carte interactive de l’agglomération de Montréal"><div id="canvas"></div>
+<div id="cinema-heading"><strong>{{city.title}}</strong><div><time id="cinema-clock"></time> <span id="cinema-date"></span></div><small id="cinema-weather"></small></div>
+<details id="city-activity"><summary>Activité en ville</summary><ol id="city-activity-list"></ol></details>
+<div id="cinema-toolbar"><button id="cinema-layers" aria-expanded="false" aria-controls="sidebar" aria-keyshortcuts="L">Couches</button><button id="cinema-toggle" aria-pressed="false" disabled>Plein écran</button></div>
 <section id="view-dock" aria-labelledby="view-title" hidden>
 <div class="time-heading"><h2 id="view-title"></h2><button id="view-close" aria-label="Revenir à la surface">×</button></div>
 <p id="living-status" role="status" hidden></p>
+<button id="find-ship" hidden>Voir un navire</button>
+<small id="river-level" hidden></small>
 <div id="metro-key" hidden><span>1 Verte</span><span>2 Orange</span><span>4 Jaune</span><span>5 Bleue</span></div>
 <div id="water-filters" role="group" aria-label="Réseaux associés aux rues" hidden></div>
 <div id="history-controls" hidden><label for="record-time">Heure du relevé</label> <output id="record-date" for="record-time"></output>

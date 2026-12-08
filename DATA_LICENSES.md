@@ -1,5 +1,9 @@
 # Attribution des données
 
+Les observations de navires proviennent d’Open Waters AIS. Le serveur interroge le secteur montréalais du Saint-Laurent toutes les minutes et conserve à l’affichage les relevés commerciaux de moins de dix minutes. L’accès personnel est offert pour les projets admissibles selon les conditions du fournisseur. [Open Waters AIS](https://openwaters.io/ais/) · [Conditions d’utilisation des forfaits](https://openwaters.io/ais/pricing/)
+
+Les parcours directionnels et les points d’accostage des navettes 2026 proviennent de l’Autorité régionale de transport métropolitain. La couche réunit les deux GeoJSON, abrège les attributs pour la carte et écarte une géométrie vide. [ARTM, réseaux de transport en commun](https://donnees.artm.quebec/catalogue/dataset/reseaux-de-transport-en-commun-artm) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
 Les observations de vols commerciaux proviennent du réseau adsb.lol. Le serveur filtre les indicatifs de compagnies aériennes, les positions périmées et les appareils privés. Cette couche dérivée reste offerte sous ODbL. [Attribution, licence et quota](https://www.adsb.lol/docs/open-data/api/)
 
 Les parcours et les stations de métro sont extraits du GTFS de la Société de transport de Montréal. Le projet conserve les variantes des parcours et rassemble les quais d’une station. [Fiche STM et licence CC BY 4.0](https://donnees.artm.quebec/catalogue/dataset/stm-horaires-planifies-et-trajets-des-bus-et-du-metro)

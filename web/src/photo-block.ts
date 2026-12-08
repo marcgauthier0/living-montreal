@@ -91,7 +91,7 @@ export class PhotoSurveys{
     for(const {mask} of this.loaded.values()){
       if(mask.type==='Polygon')polys.push(mask.coordinates);else polys.push(...mask.coordinates);
     }
-    for(const id of ['toits-osm','lod2'])if(this.map.getLayer(id)){
+    for(const id of ['toits-osm','buildings-roof','lod2'])if(this.map.getLayer(id)){
       this.map.setFilter(id,polys.length?['!', ['within',{type:'MultiPolygon',coordinates:polys}]]:null);
     }
   }

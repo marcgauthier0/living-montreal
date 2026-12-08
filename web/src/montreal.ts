@@ -1,3 +1,4 @@
+import {cityActivity} from './city-activity.ts';
 import './montreal.css';
 import {CityViews} from './city-views.ts';
 import {english,initializeLanguage,layerNames,locale,tr} from './language.ts';
@@ -12,7 +13,7 @@ initializeLanguage();
 const $=(id:string)=>document.getElementById(id)!;
 const live=new Live(), enabled=new Set(['bixi','territoires']), states=new Map<string,HTMLElement>();
 const rows=new Map<string,HTMLLabelElement>(), colors=new Map<string,string>();
-const feeds=new Set<string>(mapFeedIds), liveIds=new Set(['bixi','stm','travaux','meteo','airliners']);
+const feeds=new Set<string>(mapFeedIds), liveIds=new Set(['bixi','stm','travaux','meteo','airliners','marine']);
 const catalog=new Map<string,SourceRecord>(),tileLayers=new Map<string,[string,Entry]>();
 const loaded=new Set<string>(),refreshing=new Set<string>();
 const date=new Intl.DateTimeFormat(locale,{timeZone:'America/Toronto',dateStyle:'short',timeStyle:'short'});
@@ -42,11 +43,12 @@ function inspectEntity(e:Entity){
   const p=e.props;let value:string;
   if(e.source==='bixi')value=p.bikes+' vélos · '+p.docks+' bornes libres'+(p.renting?'':' · Location fermée')+(p.returning?'':' · Retour fermé');
   else if(e.source==='travaux')value='Permis '+p.permit+' · '+p.status+' · '+p.reason;
+  else if(e.kind==='vessel')value=(english?'AIS report':'Relevé AIS')+(e.speed===undefined?'':' · '+(e.speed/0.514444).toLocaleString(locale,{maximumFractionDigits:1})+(english?' kn':' nd'))+(e.heading===undefined?'':' · '+Math.round(e.heading)+'°')+' · '+(e.props.provider??'Open Waters');
   else if(e.kind==='aircraft')value=e.label+(e.alt===undefined?'':' · '+total(e.alt)+' m');
   else value='Véhicule '+p.vehicle;
   display(e.source,e.label,value,e.source==='travaux'?'Du '+date.format(Number(p.start))+' au '+date.format(Number(p.end)):'Relevé du '+date.format(e.t));
-  if(e.kind==='bus'){
-    const button=text('button',followed===e.id?'Arrêter le suivi':'Suivre cet autobus');
+  if(['bus','aircraft','vessel'].includes(e.kind)){
+    const button=text('button',followed===e.id?'Arrêter le suivi':e.kind==='vessel'?'Suivre ce navire':e.kind==='aircraft'?'Suivre cet avion':'Suivre cet autobus');
     button.onclick=()=>{
       followed=followed===e.id?'':e.id;lastFix=e.t;
       if(followed)scene.zoomDetail(e.lon,e.lat);
@@ -100,7 +102,6 @@ async function toggle(id:string,on:boolean){
   const tile=tileLayers.get(id),key=tile?.[0]??id;
   if(!scene)return;
   await scene.ready;
-  scene.map.on('dragstart',()=>{followed='';});
   if(!enabled.has(id)){scene.visible(key,false);if(id==='osm')scene.visible('toits-osm',false);return;}
   if(id==='osm'){scene.visible('toits-osm',true);return;}
   if(tile){
@@ -113,7 +114,7 @@ async function toggle(id:string,on:boolean){
   if(refreshing.has(id))return;
   refreshing.add(id);state(id,'Chargement…');
   try {
-    const r=await fetch('/api/layers/'+encodeURIComponent(id));
+    const r=await fetch(id==='navettes-artm'?'/views/navettes-artm.geojson':'/api/layers/'+encodeURIComponent(id));
     if(!r.ok)throw Error();
     const data:FeatureCollection=await r.json();
     if(!enabled.has(id)){state(id,'');return;}
@@ -124,7 +125,7 @@ async function toggle(id:string,on:boolean){
 }
 function groupFor(id:string,cat:string){
   if(id==='bornes-recharge-publiques')return 'Réseaux et services publics';
-  if(['bixi','stm','travaux','exo','airliners'].includes(id))return 'Mobilité en direct';
+  if(['bixi','stm','travaux','exo','airliners','marine'].includes(id))return 'Mobilité en direct';
   if(['osm','lod2','territoires','batiment-2d','geobase'].includes(id))return 'Maquette et territoire';
   if(id==='comptages'||id==='cifs')return 'Voirie et circulation';
   return cat;
@@ -138,7 +139,7 @@ function panel(){
   for(const r of catalog.values()){
     // The four photo campaigns share the timeline and its year-specific source links.
     if(r.id.startsWith('photos-'))continue;
-    const mappable=tileLayers.has(r.id)||liveIds.has(r.id)||feeds.has(r.id)||['osm','radar'].includes(r.id);
+    const mappable=tileLayers.has(r.id)||liveIds.has(r.id)||feeds.has(r.id)||['osm','radar','navettes-artm'].includes(r.id);
     if(!mappable){
       if(r.docs){const a=document.createElement('a');a.className='info';a.href=r.docs;a.target='_blank';a.rel='noreferrer';a.textContent=title(r.id)+' · '+(r.status==='unavailable'?(english?'feed unavailable':'flux indisponible'):r.auth.includes('Clé')?(english?'key required':'clé requise'):(english?'source page':'fiche officielle'));$('links').append(a);}
       continue;
@@ -186,7 +187,7 @@ async function start(){
   enabled.add('osm');panel();
   scene=new MontrealScene($('canvas'),f=>{
     const view=cityViews?.describe(f);
-    if(view&&!(f.source==='living-motion'&&live.entities.get(f.properties.id)?.kind==='bus')){selected='';display(view[0],view[1],view[2],view[3]);return;}
+    if(view&&!(f.source==='living-motion'&&live.entities.has(f.properties.id))){selected='';display(view[0],view[1],view[2],view[3]);return;}
     const entity=live.entities.get(f.properties.id);
     selected=entity?.id??'';
     if(entity){inspectEntity(entity);return;}
@@ -196,11 +197,16 @@ async function start(){
     display(id,f.properties.name||title(id),String(f.properties.value??''),String(f.properties.stamp??(capture?'Extrait du '+capture:'')));
   });
   await scene.ready;
+  scene.map.on('dragstart',()=>{followed='';});
+  cityActivity(live,scene.map);
   cityViews=new CityViews(scene.map,entries['eau-voirie'],live,()=>{
     photoRequest++;
+    if(facades.checked){facades.checked=false;photos?.stop();$('facade-status').textContent='';}
     if(!$('time-dock').hidden)closeTime();
     selected='';followed='';$('detail').hidden=true;scene.clearPopup();
     if(innerWidth<=740)collapse(true);
+  },entity=>{
+    followed='';selected=entity.id;inspectEntity(entity);
   });
   scene.viewLayers=()=>cityViews?.hitLayers();
   scene.map.on('zoomend',()=>{for(const [id,[,entry]] of tileLayers)if(enabled.has(id))state(id,tileState(entry));});
@@ -213,7 +219,7 @@ async function start(){
   setInterval(()=>{for(const id of feeds)if(enabled.has(id))void toggle(id,true);},300000);
   setInterval(refreshLive,30000);
 }
-function updateClock(){const r=live.env.get('meteo');if(r){const w=r.value as {temp:number;station:string};$('weather').textContent=w.temp.toLocaleString(locale)+' °C';$('weather').title=w.station+' · '+date.format(r.t)+' · ECCC';}$('clock').textContent=time.format(Date.now())+' · Montréal';}
+function updateClock(){const r=live.env.get('meteo');if(r){const w=r.value as {temp:number;station:string};$('weather').textContent=w.temp.toLocaleString(locale)+' °C';$('cinema-weather').textContent=$('weather').textContent+' · '+w.station;$('weather').title=w.station+' · '+date.format(r.t)+' · ECCC';}$('clock').textContent=time.format(Date.now())+' · Montréal';}
 $('district').onchange=()=>{
   const name=($('district') as HTMLSelectElement).value;
   if(!$('time-dock').hidden && photos?.districts().includes(name)){
@@ -261,17 +267,30 @@ function closeTime(){
   photoButton.setAttribute('aria-pressed','false');
   photoButton.focus({preventScroll:true});
 }
+const facades=$('living-photos') as HTMLInputElement;
+const reportPhotos=({text,retry}:{text:string;retry:boolean})=>{
+  const status=facades.checked?$('facade-status'):$('time-status');
+  if(status.textContent!==tr(text))status.textContent=tr(text);
+  $('photo-retry').hidden=!retry;
+};
+facades.onchange=async()=>{
+  const request=++photoRequest;
+  if(!facades.checked){photos?.stop();$('facade-status').textContent='';return;}
+  if(!$('time-dock').hidden)closeTime();
+  try{
+    photos=await scene.surveys(reportPhotos);
+    if(photoRequest===request&&facades.checked)photos.setYear(2020);
+  }catch{if(photoRequest===request){facades.checked=false;$('facade-status').textContent=tr('Catalogue photo indisponible. Cliquez pour réessayer.');}}
+};
 photoButton.onclick=async()=>{
   if(!$('time-dock').hidden){closeTime();return;}
   if(cityViews?.mode!=='surface')cityViews?.show('surface');
   cityViews?.stopTour();
+  facades.checked=false;$('facade-status').textContent='';
   const request=++photoRequest;
   photoButton.disabled=true;
   try{
-    photos=await scene.surveys(({text,retry})=>{
-      if($('time-status').textContent!==tr(text))$('time-status').textContent=tr(text);
-      $('photo-retry').hidden=!retry;
-    });
+    photos=await scene.surveys(reportPhotos);
     if(request!==photoRequest)return;
     if(!$('time-ticks').childElementCount){
       slider.max=String(photos.index.years.length-1);slider.value=slider.max;

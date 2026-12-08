@@ -1,12 +1,15 @@
 import {english,tr} from './language.ts';
+import {HarbourLight} from './harbour-light.ts';
+import {fullscreenView} from './fullscreen-view.ts';
 import {RecordedTrips} from './recorded-trips.ts';
 import {LivingView} from './living-view.ts';
 import type {Live} from './live/store.ts';
+import type {Entity} from '../../shared/model.ts';
 import type {Map as CityMap, LayerSpecification, MapGeoJSONFeature} from 'maplibre-gl';
 import type {Entry} from './montreal-scene.ts';
 
 const byId = (id:string) => document.getElementById(id)!;
-const modes = ['surface', 'living', 'metro', 'water', 'wire', 'night', 'dusk', 'history','future'] as const;
+const modes = ['surface', 'living','harbour', 'metro', 'water', 'wire', 'night', 'dusk', 'history','future'] as const;
 type Mode = typeof modes[number];
 const places: [string, number, number, number, number][] = [
   ['Mont Royal', -73.5873, 45.5034, 15, 145],
@@ -23,6 +26,7 @@ const services = [
   {id:'storm', text:'Eaux pluviales', match:'eaux pluviales', color:'#76dfca'}
 ];
 const descriptions: Record<Mode,string> = {
+  harbour:'Lumière du soir en aperçu · positions AIS reçues sur le Saint-Laurent.',
   surface:'', metro:'Parcours STM en couleur · points blancs pour les stations. Cliquez sur une ligne ou une station.',
   living:'Métro selon l’horaire STM. Avions et autobus aux positions reçues, avec transition entre relevés. Les points roses indiquent une variation à une station BIXI.',
   water:'Pointillés · rues associées à un réseau. Traits pleins · ouvrages cartographiés. Cliquez sur un trait pour connaître sa source. Profondeur inconnue.',
@@ -42,24 +46,38 @@ export class CityViews {
   private select = byId('view-mode') as HTMLSelectElement;
   private history:RecordedTrips;
   private living:LivingView;
-  constructor(private map: CityMap, private waterEntry:Entry, live:Live, private changing:()=>void){
-    this.living=new LivingView(map,live);
+  private light:HarbourLight;
+  private gaugeChecked=0;
+  private async gauge(){
+    if(Date.now()-this.gaugeChecked<300000)return;
+    this.gaugeChecked=Date.now();
+    const output=byId('river-level');
+    try{
+      const r=await fetch('/api/layers/jetee');
+      if(!r.ok)throw Error();
+      const reading=(await r.json()).features?.[0]?.properties;
+      const t=Date.parse(reading?.stamp),level=Number.parseFloat(reading?.value);
+      if(!Number.isFinite(t)||!Number.isFinite(level)||Date.now()-t>86400000)throw Error();
+      const when=new Intl.DateTimeFormat(english?'en-CA':'fr-CA',{timeZone:'America/Toronto',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(t);
+      output.textContent=(english?'Pier No. 1 · ':'Jetée nº 1 · ')+level.toLocaleString(english?'en-CA':'fr-CA')+(english?' m above chart datum · ':' m au-dessus du zéro des cartes · ')+when;
+    }catch{output.textContent=english?'Pier No. 1 · reading unavailable':'Jetée nº 1 · relevé indisponible';}
+  }
+  private syncLight:()=>void;
+  constructor(private map: CityMap, private waterEntry:Entry, live:Live, private changing:()=>void, selectVessel:(entity:Entity)=>void){
+    this.living=new LivingView(map,live,selectVessel);
     this.history=new RecordedTrips(map);
+    const tideTimer=window.setInterval(()=>{if(this.mode==='harbour'&&!document.hidden)void this.gauge();},300000);
+    map.on('remove',()=>clearInterval(tideTimer));
     const season=byId('surface-season') as HTMLSelectElement;
-    const fields=[['paper','background-color'],['forest','fill-color'],['greens','fill-color'],['water','fill-color'],['roads','line-color']] as const;
-    const palettes:Record<string,string[]>={
-      spring:['#f1f2df','#add597','#c1dfa9','#9bc7d5','#fffdfa'],
-      summer:['#eceacb','#7fa872','#a1c68b','#88c1cf','#fff9eb'],
-      autumn:['#f1dfc8','#b98b54','#d7ad70','#a0b8c2','#fff7ee'],
-      snow:['#f5f8fa','#cbdace','#dce6de','#a6c6d6','#dce2e4'],
-      rain:['#aebbb8','#829c88','#91a992','#7198a8','#d4dedb'],
-      fog:['#e2e7e4','#c9d3c9','#d0dad0','#c3d1d2','#e9edeb']
+    this.light=new HarbourLight(map);
+    this.syncLight=()=>{
+      const wx=live.env.get('meteo');
+      this.light.set(this.mode,season.value,String((wx?.value as {condition?:string})?.condition??''),wx?.t??0);
     };
-    const original=fields.map(([id,p])=>map.getPaintProperty(id,p));
+    live.onEnv.push(this.syncLight);
     season.onchange=()=>{
-      if(this.mode!=='surface')this.show('surface');
-      const colors=palettes[season.value]??original;
-      fields.forEach(([id,p],i)=>map.setPaintProperty(id,p,colors[i]));
+      if(!['surface','living','harbour','night','dusk'].includes(this.mode))this.show('surface');
+      this.syncLight();
     };
     this.select.disabled = false;
     this.select.onchange = ()=>this.show(this.select.value as Mode,true);
@@ -100,10 +118,7 @@ export class CityViews {
       this.interval=window.setInterval(()=>{i=(i+1)%places.length;visit(i);},7500);
     };
     this.map.on('dragstart',()=>this.stopTour());
-    byId('view-full').onclick=async()=>{
-      try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
-      catch{byId('view-feedback').textContent=tr('Plein écran indisponible dans ce navigateur.');}
-    };
+    fullscreenView(map);
     this.show('living',true);
     this.bindBookmarks();
   }
@@ -117,7 +132,7 @@ export class CityViews {
   }
   private mount(mode:Mode){
     if(mode==='surface')return;
-    const all=modes.filter(m=>m!=='surface'&&m!=='living');
+    const all=modes.filter(m=>!['surface','living','harbour','night','dusk'].includes(m));
     if(!this.mounted.has('background')){
       this.add({id:'view-ground',type:'background',paint:{'background-color':'#102630'}},all);
       this.add({id:'view-river',source:'osm','source-layer':'water',type:'fill',paint:{'fill-color':'#204450'}},all);
@@ -180,12 +195,16 @@ export class CityViews {
     if(!modes.includes(mode))return;
     this.stopTour();this.changing();
     if(this.mode==='history')this.history.close();
-    if(this.mode==='living')this.living.close();
+    if(this.motion())this.living.close();
     this.mode=mode;this.select.value=mode;
     this.mount(mode);this.updateLayers();this.updateSurface();
     if(this.map.getLayer('view-tracks'))this.map.setPaintProperty('view-tracks','line-opacity',mode==='living'?.42:1);
-    byId('living-status').hidden=mode!=='living';
-    if(mode==='living')this.living.open();
+    byId('living-status').hidden=!this.motion();
+    byId('find-ship').hidden=!this.motion();
+    byId('river-level').hidden=mode!=='harbour';
+    if(mode==='harbour')void this.gauge();
+    if(this.motion())this.living.open();
+    this.syncLight();
     byId('view-dock').hidden=mode==='surface';
     byId('view-caption').textContent=mode==='history'?'':tr(descriptions[mode]);
     byId('view-title').textContent=this.select.selectedOptions[0].text;
@@ -195,14 +214,16 @@ export class CityViews {
     byId('history-controls').hidden=mode!=='history';
     byId('project-source').hidden=mode!=='future';
     if(mode==='history')void this.history.open();
+    if(focus&&mode==='harbour')this.map.jumpTo({center:[-73.5503,45.5075],zoom:14.85,pitch:66,bearing:-46});
     if(focus&&mode==='future')this.map.fitBounds([[-73.60,45.56],[-73.555,45.613]],{padding:55,duration:650});
     if(focus&&mode==='living')this.map.jumpTo({center:[-73.5707,45.5052],zoom:14.3,pitch:52,bearing:-26});
     if(focus&&mode==='metro')this.map.fitBounds([[-73.73,45.435],[-73.51,45.616]],{padding:50,duration:650});
       if(focus&&this.map.getZoom()<12&&(mode==='water'||mode==='wire'))this.map.easeTo({center:[-73.572,45.508],zoom:14.6,pitch:32,duration:650});
   }
+  private motion(){return ['living','harbour','night','dusk'].includes(this.mode);}
   hitLayers(){
     if(this.mode==='surface')return undefined;
-    if(this.mode==='living')return ['living-motion','view-tracks'];
+    if(this.motion())return ['living-motion',...(this.map.getLayer('view-tracks')?['view-tracks']:[])];
     return this.layers.filter(l=>l.selectable&&l.modes.includes(this.mode)).map(l=>l.id);
   }
   describe(f:MapGeoJSONFeature){

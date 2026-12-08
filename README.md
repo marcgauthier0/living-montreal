@@ -24,6 +24,14 @@ Open the [English map](http://localhost:8787/?lang=en) or the [French map](http:
 
 ## Watch Montréal move
 
+![Full-screen view across the St. Lawrence towards Old Montréal with AIS ships alongside the quays](docs/media/montreal-harbour.png)
+
+[Open the Old Port in full screen](http://localhost:8787/?lang=en&cinema=1#vue=harbour,-73.55030,45.50750,14.85,66,-46). The upper left shows Montréal time, date and the latest available temperature. Open **Layers** to filter the map while keeping the waterfront in view. **Exit** returns to the atlas.
+
+Choose **Find a vessel** to visit a commercial vessel. Open Waters supplies AIS positions once a minute. Reports expire after ten minutes, and a ship tied up at the quay can stay in the same spot. The ARTM ferry layer shows both directions of six seasonal routes and nine dock records for 2026. The Old Port camera also shows the latest available water level at Pier No. 1. [Open Waters AIS](https://openwaters.io/ais/) · [ARTM ferry network](https://donnees.artm.quebec/catalogue/dataset/reseaux-de-transport-en-commun-artm)
+
+In **Living**, the light follows the sun over Montréal. Try **Dusk**, **Night** or the snow preview under the camera controls. At street scale you can turn on photographed 2020 façades within the city survey footprint. Movement filters include recent observed tracks and optional simulated street traffic. [Comparison with Living Boston](docs/living-boston-montreal.md)
+
 The map opens in **Living** above downtown. Metro cars follow the STM timetable for the current Montréal service day. Buses with an active STM key and commercial aircraft use observed positions. Select a marker for its source. Pink markers show changes in bike availability at a BIXI station. ECCC supplies the weather shown in the header.
 
 Commercial aircraft are sampled every 210 seconds, subject to local receiver coverage. Their icons transition between received positions and expire after four minutes. The metro interpolates stops along published route shapes and pauses at stations. Service calendars and holiday exceptions are included. Outside the bundled timetable period, scheduled trains disappear and the observed feeds continue. [Live aircraft data and licence](https://www.adsb.lol/docs/open-data/api/) · [STM schedules](https://donnees.artm.quebec/catalogue/dataset/stm-horaires-planifies-et-trajets-des-bus-et-du-metro)
@@ -58,7 +66,7 @@ The City of Montréal photographed building roofs and façades. Its four texture
 - **Water and drainage.** Explore historical water-main repairs, water fountains, sewer overflow outlets and grid counts of hydrants, manholes and catch basins. [City water-main repair records](https://donnees.montreal.ca/dataset/reparation-reseau-eau-potable)
 
 <!-- sources:start -->
-**80 catalogued sources**, including **71 integrated or available on demand**. The [source catalogue](cities/montreal/DATA_SOURCES.en.md) lists the publisher, licence and coverage of each dataset.
+**82 catalogued sources**, including **73 integrated or available on demand**. The [source catalogue](cities/montreal/DATA_SOURCES.en.md) lists the publisher, licence and coverage of each dataset.
 <!-- sources:end -->
 
 ## Development
