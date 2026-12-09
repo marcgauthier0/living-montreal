@@ -6,7 +6,7 @@ Explore Montréal above and below the street in an interactive 3D atlas. See whe
 
 By [marcgauthier0](https://github.com/marcgauthier0), based on Philip Anderson’s [Living Boston](https://github.com/RealMithrandir/living-boston). Montréal is part of [Living World](https://github.com/RealMithrandir/living-world/blob/main/cities/montreal.json).
 
-![Living Montréal above downtown, with STM routes crossing the 3D city](docs/media/living-montreal.png)
+![Downtown Montréal and the Old Port on desktop, with colour-coded metro lines, the toolbar and the city activity feed](docs/media/montreal-interface-desktop.png)
 
 ## Run the map
 
@@ -24,13 +24,15 @@ Open the [English map](http://localhost:8787/?lang=en) or the [French map](http:
 
 ## Watch Montréal move
 
-![Full-screen view across the St. Lawrence towards Old Montréal with AIS ships alongside the quays](docs/media/montreal-harbour.png)
+<img src="docs/media/montreal-interface-mobile.png" width="300" alt="Living Montréal on a phone with local time, weather and the city activity feed open over the map">
 
 [Open the Old Port in full screen](http://localhost:8787/?lang=en&cinema=1#vue=harbour,-73.55030,45.50750,14.85,66,-46). The upper left shows Montréal time, date and the latest available temperature. Open **Layers** to filter the map while keeping the waterfront in view. **Places and cameras** opens the area selector, tours and saved cameras. The moon controls lighting using Montréal’s current sunlight or a day, dusk or night preview. The history icon opens the photographic surveys.
 
 **City activity** lists scheduled street closures and lane restrictions, Québec 511 roadworks, municipal notices, regional weather alerts and recent air-quality readings alongside BIXI and marine observations. Select an entry to see its source and location when available.
 
 Selecting a road closure highlights its published alignment in red. For city permits, the app matches the named street and both cross streets to the municipal Géobase and checks the published length. An unresolved closure has a point marker.
+
+![The closed section of rue Mousseau highlighted in red between rue Sherbrooke Est and rue De Forbin-Janson, with the municipal permit open](docs/media/montreal-rue-mousseau.png)
 
 The 3D surface uses locally bundled Terrarium elevations at their actual scale, municipal tree locations, illustrative crowns and building materials, and shadows estimated from building heights and sunlight. The historical photo views retain their original level reference. [Terrain Tiles and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) · [Montréal public trees](https://donnees.montreal.ca/dataset/arbres) · [Municipal street network](https://donnees.montreal.ca/dataset/geobase)
 

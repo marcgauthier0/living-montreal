@@ -6,7 +6,7 @@ Remontez le temps dans les rues de Montréal, puis explorez les réseaux d’eau
 
 Par [marcgauthier0](https://github.com/marcgauthier0). Basé sur [Living Boston](https://github.com/RealMithrandir/living-boston), de Philip Anderson. Montréal vivant figure dans le répertoire de [Living World](https://github.com/RealMithrandir/living-world/blob/main/cities/montreal.json).
 
-![Carte interactive de l’agglomération avec les stations BIXI regroupées](docs/media/montreal.png)
+![Le centre-ville et le Vieux-Port sur ordinateur, avec les lignes de métro en couleur, la barre d’outils et le fil Activité en ville](docs/media/montreal-interface-desktop.png)
 
 ## Lancer la carte
 
@@ -24,7 +24,7 @@ Ouvrez [Montréal vivant](http://localhost:8787). Le dépôt inclut le fond de c
 
 ## Regarder Montréal bouger
 
-![Le Vieux-Port en plein écran avec les navires AIS sur le fleuve et l’heure de Montréal](docs/media/montreal-harbour.png)
+<img src="docs/media/montreal-interface-mobile.png" width="300" alt="Montréal vivant sur téléphone avec l’heure locale, la météo et le fil Activité en ville ouvert sur la carte">
 
 [Ouvrir le Vieux-Port en plein écran](http://localhost:8787/?lang=fr&cinema=1#vue=harbour,-73.55030,45.50750,14.85,66,-46). L’heure de Montréal, la date et la dernière température disponible apparaissent en haut à gauche. **Couches** ouvre les filtres par-dessus la carte. **Secteurs et caméras** ouvre les lieux, les visites et les caméras enregistrées. La lune règle la lumière selon le soleil à Montréal, avec des aperçus de jour, du crépuscule et de nuit. L’icône d’historique ouvre les relevés photographiques.
 
@@ -32,13 +32,13 @@ Le fil **Activité en ville** affiche les fermetures de rue prévues, les entrav
 
 Sélectionnez une fermeture pour voir son tracé en rouge. Pour les permis, la carte retrouve la rue et les deux intersections dans la géobase municipale, puis vérifie la longueur publiée. Un point indique les fermetures dont le tronçon demeure incertain.
 
+![La portion fermée de la rue Mousseau en rouge entre la rue Sherbrooke Est et la rue De Forbin-Janson, avec la fiche du permis municipal](docs/media/montreal-rue-mousseau.png)
+
 Le relief utilise les altitudes Terrarium à l’échelle réelle. Les arbres occupent les positions de l’inventaire municipal. Leur taille et les matériaux des bâtiments sont illustratifs. Les ombres sont estimées à partir des hauteurs et de la position du soleil. Les vues photographiques historiques conservent leur référence de niveau. [Sources du relief](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) · [Arbres publics de Montréal](https://donnees.montreal.ca/dataset/arbres) · [Géobase municipale](https://donnees.montreal.ca/dataset/geobase)
 
 Cliquez sur **Voir un navire** pour visiter un bateau commercial. La carte consulte Open Waters AIS chaque minute et retire les positions après dix minutes. Un cargo à quai peut rester sur place. La couche des navettes ARTM montre les deux directions de six lignes saisonnières et neuf points d’accostage pour 2026. La vue du Vieux-Port affiche aussi le dernier niveau disponible à la Jetée nº 1. [Open Waters AIS](https://openwaters.io/ais/) · [Réseau fluvial de l’ARTM](https://donnees.artm.quebec/catalogue/dataset/reseaux-de-transport-en-commun-artm)
 
 En vue **Living**, la lumière suit le soleil de Montréal. Essayez **Crépuscule**, **Montréal de nuit** ou **Neige** dans les options de caméra. À l’échelle de la rue, vous pouvez activer les façades photographiées dans les secteurs couverts en 2020. Les filtres de mouvement permettent aussi d’afficher les traces observées ou d’ajouter des voitures simulées. [Comparaison avec Living Boston](docs/living-boston-montreal.md)
-
-![Le métro en mouvement au centre-ville de Montréal](docs/media/living-montreal.png)
 
 La carte s’ouvre en vue **Living** au-dessus du centre-ville. Les rames suivent les parcours, les arrêts et les horaires STM du jour à Montréal, incluant les exceptions de service. Les avions commerciaux et les autobus STM avec une clé utilisent les positions observées. Les points roses signalent une variation du nombre de vélos disponibles à une station BIXI.
 
